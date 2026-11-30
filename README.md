@@ -2,7 +2,7 @@
 
 A low-poly, retro co-op roguelite FPS with Source-engine movement, set in a hive. Bunnyhop and air-strafe through procedurally generated crypts, clear each floor with a pump shotgun, take a boon, and descend. Every 5th floor a Warden waits.
 
-Built for [Wavedash](https://wavedash.com): a static web build, with co-op over Wavedash lobbies and peer-to-peer networking.
+Built for [Wavedash](https://wavedash.com): a static web build, also at https://cryptslop.com, with co-op through our own relay server.
 
 ## Play locally
 
@@ -12,7 +12,7 @@ npm run build      # bundles src/ into web/main.bundle.js
 npm run serve      # http://localhost:8080 (sends the same cross-origin isolation headers as Wavedash)
 ```
 
-Without the Wavedash SDK, the HOST/JOIN CO-OP buttons use a BroadcastChannel transport, so you can test co-op between two tabs of the same browser.
+The dev server also runs the co-op relay at ws://localhost:8080/net, so you can test co-op between two tabs.
 
 ```bash
 node tests/logic.test.mjs     # map gen, movement physics, simulation, host migration
@@ -57,17 +57,17 @@ node tests/features.test.mjs  # vaults, gates, horse, dash/slide/wall-kick, parr
 | `src/movement.js` | Source/Quake player physics at a fixed 100 Hz: `sv_accelerate`, `sv_airaccelerate`, the 30 u/s air wishspeed cap, friction, jump-before-friction bhop, crouch-jump, step-up |
 | `src/mapgen.js` | Deterministic rooms-and-corridors generator. Every peer builds the identical floor from a shared seed |
 | `src/sim.js` | Authoritative simulation run by the lobby host: flow-field enemy AI, projectiles, damage, boons, portal, runs |
-| `src/net.js` | Transport layer: Wavedash lobbies + P2P (production), BroadcastChannel (local tabs), solo |
+| `src/net.js` | Transport layer: RelayNet (lobbies + relay over a WebSocket, `tools/site/relay.cjs`) and solo |
 | `src/game.js` | Client: local player, shotgun hitscan, interpolation, host migration |
 | `src/retro.js` | Low-res render target, PS1 vertex snapping, banded lighting, fog, 5-bit dithered color, scanlines |
 | `src/ui.js`, `src/font.js` | Menus and HUD drawn with a hand-made 5x7 bitmap font |
 | `src/audio.js` | Fully synthesized WebAudio sound effects and music |
 
-**Multiplayer:** the lobby host simulates the world and broadcasts 20 Hz snapshots on the unreliable channel. Events, hits, and boons go over the reliable channel. Every player broadcasts their own movement at 30 Hz, so movement stays client-side and responsive. If the host leaves, Wavedash promotes another member, who rebuilds the simulation from their last snapshot and the run continues.
+**Multiplayer:** the lobby host simulates the world and broadcasts 20 Hz snapshots as droppable messages. Events, hits, and boons are always delivered. Every player broadcasts their own movement at 30 Hz, so movement stays client-side and responsive. If the host leaves, the relay promotes the longest-standing member, who rebuilds the simulation from their last snapshot and the run continues.
 
 ## cryptslop.com
 
-The same build also runs at https://cryptslop.com (and www). A Linux box runs `tools/site/server.cjs` as the systemd service `cryptslop-site` on 127.0.0.1:8787, and a Cloudflare Tunnel routes both hostnames to it. `tools/autopush.cjs` redeploys it after every upload (`node tools/site/deploy.cjs` does it by hand; the host and key come from the git-ignored `.claude/site.json`). Without the Wavedash SDK there, co-op only works between tabs of one browser.
+The same build also runs at https://cryptslop.com (and www). A Linux box runs `tools/site/server.cjs` as the systemd service `cryptslop-site` on 127.0.0.1:8787, and a Cloudflare Tunnel routes both hostnames to it. `tools/autopush.cjs` redeploys it after every upload (`node tools/site/deploy.cjs` does it by hand; the host and key come from the git-ignored `.claude/site.json`). The same server runs the co-op relay (`tools/site/relay.cjs`, wss://cryptslop.com/net), which the game uses on Wavedash and on cryptslop.com alike, so everyone shares one lobby list.
 
 ## Publishing to Wavedash
 
