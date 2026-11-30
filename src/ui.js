@@ -299,7 +299,6 @@ export class UI {
     drawSmall(ctx, opens > 1 ? `YOU HAVE BEEN HERE ${opens} TIMES. IT REMEMBERS.` : 'BHOP / PARRY / BUILD / BOSS RUSH / RIDE THE HORSE', W / 2, 24 + 8 * scale, C.dim, 'center');
     const bw = 130, bh = 13, bx = Math.round(W / 2 - bw / 2);
     let by = 18 + 8 * scale + 14;
-    const online = !!g.WD;
     // multiplayer first: PLAY drops you into an open lobby (or opens one)
     this.button('PLAY', bx, by, bw, bh + 4, () => g.quickPlay(), { color: C.green }); by += bh + 7;
     // the Petition Bee, right under PLAY: chat builds this game (wishes.js)
@@ -308,7 +307,7 @@ export class UI {
       this.button(g.wished ? 'MAKE A WISH' : 'MAKE A WISH (NEW!)', bx, by, bw, bh + 2, () => g.openWishes(), { color: pulse ? C.green : C.hot }); by += bh + 6;
     }
     this.button('SOLO RUN', bx, by, bw, bh, () => g.startSolo()); by += bh + 3;
-    this.button(online ? 'HOST A LOBBY' : 'HOST (TABS)', bx, by, bw, bh, () => g.hostCoop()); by += bh + 3;
+    this.button('HOST A LOBBY', bx, by, bw, bh, () => g.hostCoop()); by += bh + 3;
     this.button('BROWSE LOBBIES', bx, by, bw, bh, () => { this.screen = 'browser'; this.back = 'title'; this.lobbyTimer = 0; }); by += bh + 3;
     this.button(`FRIENDS (${g.friends.friends.length})`, bx, by, bw, bh, () => { this.screen = 'friends'; this.back = 'title'; this.lobbyTimer = 0; }); by += bh + 3;
     this.button('SETTINGS', bx, by, bw, bh, () => { this.screen = 'settings'; this.back = 'title'; }); by += bh + 3;
@@ -335,7 +334,7 @@ export class UI {
     }
     const streak = g.meta.streak && g.meta.streak.n > 1 ? `   DAY ${g.meta.streak.n} STREAK` : '';
     drawText(ctx, g.bestFloor ? `DEEPEST FLOOR: ${g.bestFloor}   WAFERS: ${g.meta.wafers}${streak}` : 'BHOP. STRAFE. DESCEND.', W / 2, H - 22, C.dim, 1, 'center');
-    drawText(ctx, online ? `PLAYING AS ${g.playerName}${g.cloud && g.cloud.on ? `  -  ${g.cloud.status}` : ''}` : 'OFFLINE BUILD - CO-OP WORKS BETWEEN BROWSER TABS', W / 2, H - 12, C.dim, 1, 'center');
+    drawText(ctx, `PLAYING AS ${g.playerName}${g.cloud && g.cloud.on ? `  -  ${g.cloud.status}` : ''}`, W / 2, H - 12, C.dim, 1, 'center');
   }
 
   drawBrowser(dt) {
@@ -454,10 +453,10 @@ export class UI {
     const bw = 130, bh = 15, bx = Math.round(W / 2 - bw / 2);
     let by = 62;
     this.button('RESUME', bx, by, bw, bh, () => g.lock()); by += bh + 4;
-    if (g.net && g.net.mode === 'wavedash' && g.net.online) {
-      this.button('COPY INVITE LINK', bx, by, bw, bh, async () => {
+    if (g.net && g.net.mode === 'relay' && g.net.online) {
+      this.button(`INVITE: ${g.net.lobbyId}`, bx, by, bw, bh, async () => {
         const link = await g.net.inviteLink();
-        this.toast(link ? 'INVITE LINK COPIED' : 'COULD NOT GET LINK');
+        this.toast(link ? (g.net.copied ? 'INVITE LINK COPIED' : link.replace(/^https:\/\//, '').toUpperCase()) : 'COULD NOT GET LINK');
       });
       by += bh + 4;
     }

@@ -47,25 +47,25 @@ async function boot() {
 
   if (WD) {
     // the SDK is ready; reveal the game and open the event queue
-    WD.init({ debug: false, deferEvents: true, p2p: { messageSize: 16384, maxIncomingMessages: 1024 } });
-    // the Wavedash net layer registers its handlers here, before we flush deferred events
-    game.makeOnlineNet();
+    WD.init({ debug: false, deferEvents: true });
     WD.readyForEvents();
     // CLOUD SAVES: pull the profile down and merge it in (a new build can start with empty storage)
     if (game.cloud) game.cloud.pull().then((changed) => { if (changed) game.reloadProfile(); game.persist(true); }).catch(() => {}).finally(() => game.checkWishNews());
     else game.checkWishNews();
-    // followed an invite link? jump straight into that lobby
-    try {
-      const params = WD.getLaunchParams() || {};
-      if (params.lobby) game.joinCoop(params.lobby);
-    } catch (e) { /* ignore */ }
   }
 
   if (!WD) game.checkWishNews(); // the local build: the local Petition Bee server
 
+  // followed an invite link (cryptslop.com/?lobby=CODE, or a Wavedash launch param)? jump straight into that lobby
+  try {
+    let lobby = new URLSearchParams(location.search).get('lobby');
+    if (!lobby && WD) lobby = (WD.getLaunchParams() || {}).lobby;
+    if (lobby && /^[A-Za-z0-9]{4,8}$/.test(lobby)) game.joinCoop(lobby.toUpperCase());
+  } catch (e) { /* ignore */ }
+
   window.addEventListener('beforeunload', () => {
     try { game.stats.commit(); game.persist(true); } catch (e) { /* ignore */ }
-    if (game.net && game.net.mode === 'local') game.net.leave();
+    if (game.net && game.net.mode === 'relay') game.net.leave(); // tell the lobby now, not after the 10 s grace
   });
 
   let last = performance.now();

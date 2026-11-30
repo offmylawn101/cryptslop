@@ -58,7 +58,7 @@ import {
 } from './data.js';
 import { CHARACTERS } from './dating.js';
 import { Sim } from './sim.js';
-import { SoloNet, WavedashNet, LocalNet } from './net.js';
+import { SoloNet, RelayNet, relayUrl, guestId } from './net.js';
 import { SoundSystem } from './audio.js';
 import { UI } from './ui.js';
 import { Stats } from './stats.js';
@@ -446,16 +446,16 @@ export class Game {
     this.sim.startRun();
   }
 
+  // co-op runs through our relay (tools/site/relay.cjs) on Wavedash and on cryptslop.com alike.
+  // On Wavedash your id and name are your Wavedash account's, so friends lists keep working.
   makeOnlineNet() {
-    if (this.WD) {
-      if (!this.wdNet) {
-        this.wdNet = new WavedashNet(this.WD);
-        try { this.wdNet.setMaxPayload(this.WD.getP2PMaxPayloadSize()); } catch (e) { this.wdNet.setMaxPayload(2048); }
-      }
-      return this.wdNet;
+    if (!this.relayNet) {
+      let id = '', name = this.playerName;
+      if (this.WD) { try { id = String(this.WD.getUserId() || ''); name = this.WD.getUsername() || name; } catch (e) { /* no account */ } }
+      this.relayNet = new RelayNet({ url: relayUrl(), id: id || guestId(), name });
     }
-    if (!this.localNet) this.localNet = new LocalNet(this.playerName);
-    return this.localNet;
+    if (!this.WD) this.relayNet.setName(this.playerName);
+    return this.relayNet;
   }
 
   async hostCoop() {
@@ -479,11 +479,7 @@ export class Game {
     this.ui.screen = 'connecting'; this.ui.status = 'FINDING A LOBBY...';
     const net = this.makeOnlineNet();
     let list = [];
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try { list = await net.list(); } catch (e) { list = []; }
-      if (list.length || net.mode !== 'local') break;
-      await new Promise((r) => setTimeout(r, 1300)); // tab lobbies announce themselves every second
-    }
+    try { list = await net.list(); } catch (e) { this.ui.screen = 'title'; this.ui.toast(String(e.message || e)); return; }
     const pick = pickLobby(list, this.friends);
     if (pick) {
       this.ui.toast(`JOINING ${pick.label} (${pick.count}/${pick.max})`);

@@ -22,7 +22,7 @@ function deploySite() {
   const opts = { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', timeout: 300000 };
   try {
     execFileSync('tar', ['czf', tgz, '--exclude=*.map', '-C', path.join(ROOT, 'web'), '.'], opts);
-    execFileSync('scp', [...SSH, '-q', tgz, path.join(__dirname, 'server.cjs'), `${HOST}:/tmp/`], opts);
+    execFileSync('scp', [...SSH, '-q', tgz, path.join(__dirname, 'server.cjs'), path.join(__dirname, 'relay.cjs'), `${HOST}:/tmp/`], opts);
     const remote = [
       'set -e',
       'sudo rm -rf /opt/cryptslop/web.new && sudo mkdir -p /opt/cryptslop/web.new',
@@ -30,8 +30,10 @@ function deploySite() {
       'sudo rm -rf /opt/cryptslop/web.old && sudo mv /opt/cryptslop/web /opt/cryptslop/web.old',
       'sudo mv /opt/cryptslop/web.new /opt/cryptslop/web',
       'sudo chmod -R a+rX /opt/cryptslop/web',
-      'if ! sudo cmp -s /tmp/server.cjs /opt/cryptslop/server.cjs; then sudo install -m 644 /tmp/server.cjs /opt/cryptslop/server.cjs; sudo systemctl restart cryptslop-site; sleep 1; fi',
-      `rm -f /tmp/${path.basename(tgz)} /tmp/server.cjs`,
+      // the server code only restarts when it changed (a restart drops everyone's co-op sockets for a moment)
+      'changed=0; for f in server.cjs relay.cjs; do if ! sudo cmp -s /tmp/$f /opt/cryptslop/$f; then sudo install -m 644 /tmp/$f /opt/cryptslop/$f; changed=1; fi; done',
+      'if [ $changed = 1 ]; then sudo systemctl restart cryptslop-site; sleep 1; fi',
+      `rm -f /tmp/${path.basename(tgz)} /tmp/server.cjs /tmp/relay.cjs`,
       'curl -fsS -o /dev/null -w "%{http_code}" http://127.0.0.1:8787/main.bundle.js',
     ].join('\n');
     const code = execFileSync('ssh', [...SSH, HOST, remote], opts).trim();
