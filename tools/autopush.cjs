@@ -14,7 +14,8 @@ const CLI = process.env.WAVEDASH_CLI || path.join(process.env.USERPROFILE || pro
 function syncSite(state, hash) {
   if (state.site === hash) return '';
   try {
-    require('./site/deploy.cjs').deploySite();
+    const { deploySite } = require('./site/deploy.cjs');
+    try { deploySite(); } catch (e) { deploySite(); } // one retry: a rare upload glitch should not leave the site behind
     state.site = hash;
     fs.mkdirSync(path.dirname(STATE), { recursive: true });
     fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
