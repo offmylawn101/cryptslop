@@ -10,6 +10,18 @@ const ROOT = path.resolve(__dirname, '..');
 const STATE = path.join(ROOT, '.claude', 'last-push.json');
 const CLI = process.env.WAVEDASH_CLI || path.join(process.env.USERPROFILE || process.env.HOME || '', '.cargo', 'bin', process.platform === 'win32' ? 'wavedash.exe' : 'wavedash');
 
+// cryptslop.com (OVH box behind the Cloudflare tunnel) gets every build Wavedash gets. Never fails the run.
+function syncSite(state, hash) {
+  if (state.site === hash) return '';
+  try {
+    require('./site/deploy.cjs').deploySite();
+    state.site = hash;
+    fs.mkdirSync(path.dirname(STATE), { recursive: true });
+    fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
+    return ' cryptslop.com updated.';
+  } catch (e) { return ` (cryptslop.com deploy failed: ${String(e.stderr || e.message).trim().split('\n').slice(-1)[0]})`; }
+}
+
 function say(msg) { process.stdout.write(JSON.stringify({ systemMessage: `[wavedash] ${msg}` }) + '\n'); }
 
 function hashTree() {
@@ -43,7 +55,7 @@ try {
   let last = {};
   try { last = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { /* first run */ }
   if (last.hash === hash) { // the game did not change: nothing to upload, but tools and docs still go to GitHub
-    const pushed = syncGit(`Update ${new Date().toISOString().replace('T', ' ').slice(0, 16)}`);
+    const pushed = syncGit(`Update ${new Date().toISOString().replace('T', ' ').slice(0, 16)}`) + syncSite(last, hash);
     if (pushed) say(`nothing to upload.${pushed}`);
     process.exit(0);
   }
@@ -72,9 +84,10 @@ try {
   }
   const id = (out.match(/\b[a-z0-9]{32}\b/) || [])[0];
   fs.mkdirSync(path.dirname(STATE), { recursive: true });
-  fs.writeFileSync(STATE, JSON.stringify({ hash, build: id || null, at: stamp }, null, 2));
+  const state = { hash, build: id || null, at: stamp };
+  fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
   // keep git in step with what was uploaded (the daily wish build branches from main), and push it
-  const pushed = syncGit(`Uploaded build ${id || stamp}`);
+  const pushed = syncGit(`Uploaded build ${id || stamp}`) + syncSite(state, hash);
   say(`uploaded build ${id || '(see CLI output)'}. Publish it in the Developer Portal.${pushed}`);
 } catch (e) {
   say(`hook error: ${e.message}`);

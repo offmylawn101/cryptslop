@@ -1,0 +1,17 @@
+[Unit]
+Description=Cryptslop static site (cryptslop.com, via cloudflared)
+After=network.target
+
+[Service]
+# Own copy of node: the system node is a symlink into a home dir that ProtectHome hides
+ExecStart=/opt/cryptslop/bin/node /opt/cryptslop/server.cjs
+Environment=PORT=8787
+Environment=WEB_ROOT=/opt/cryptslop/web
+Restart=always
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
