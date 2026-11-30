@@ -1,6 +1,8 @@
-// CRYPTSLOP co-op relay: lobbies + message relay over WebSockets, served at wss://cryptslop.com/net.
-// It replaces Wavedash lobbies + P2P, so players on Wavedash and on cryptslop.com share one lobby list.
-// The game protocol is unchanged: the lobby host runs the simulation; this only forwards messages.
+// CRYPTSLOP co-op server: lobbies, WebRTC signaling and a fallback message relay over WebSockets,
+// served at wss://cryptslop.com/net. It replaces Wavedash's lobby service, so players on Wavedash and on
+// cryptslop.com share one lobby list. Like Wavedash, players then talk peer to peer (WebRTC data channels);
+// game messages only come through here for pairs that cannot link directly (strict NATs).
+// The game protocol is unchanged: the lobby host runs the simulation.
 //
 // Client -> server (JSON text frames):
 //   {k:'hello', v, id, key, name, resume?}   first message. id: Wavedash user id or a saved guest id.
@@ -10,6 +12,7 @@
 //   {k:'join', r, lobbyId, name}             -> joined | {k:'err', r, msg}
 //   {k:'leave'}  {k:'meta', key, value}  (host only: label, floor)
 //   {k:'m', to?, f?, d}                      relay d to one member or everyone else. f=1: droppable (snapshots)
+//   {k:'sig', to, d}                         -> {k:'sig', from, d} to that member (WebRTC signaling)
 // Server -> client: {k:'welcome', id}, {k:'peer', id, name}, {k:'left', id}, {k:'host', hostId},
 //   {k:'m', from, d}, {k:'kicked'} (a resume found no lobby)
 'use strict';
@@ -62,6 +65,13 @@ class Relay {
     if (!c.id) { if (m.k === 'hello') this.hello(c, m); return; }
     switch (m.k) {
       case 'm': return this.relay(c, m);
+      case 'sig': { // WebRTC signaling (offer/answer/ICE/fence) to one lobby member, so players can link directly
+        const l = c.lobby, t = l && m.to != null && l.members.get(String(m.to));
+        if (!t || !t.client || t.client === c || m.d === undefined) return;
+        const out = JSON.stringify({ k: 'sig', from: c.id, d: m.d });
+        if (out.length <= 16384) this.send(t.client, { k: 'sig', from: c.id, d: m.d });
+        return;
+      }
       case 'list': return this.send(c, { k: 'lobbies', r: m.r, list: this.list() });
       case 'host': return this.host(c, m);
       case 'join': return this.join(c, m);

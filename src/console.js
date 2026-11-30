@@ -93,6 +93,7 @@ export class DevConsole {
     const n = g.net;
     this.print(`map: floor ${g.world ? g.world.floor : '-'} seed ${g.world ? g.world.seed : '-'}`);
     this.print(`mode: ${n ? n.mode : 'none'}${n && n.online ? `  lobby ${n.lobbyId}  players ${n.peerCount() + 1}/16  ${n.isHost() ? 'you host' : `host ${n.nameOf(n.hostId)}`}` : ''}`);
+    if (n && n.online && n.linkState) for (const id of n.connected) this.print(`  ${n.nameOf(id)}: ${n.linkState(id) === 'direct' ? 'direct (p2p)' : 'through the server'}`);
     this.print(`fps ${Math.round(g.stats.fps)}  frame ${g.stats.frameMs.toFixed(2)} ms  packets in ${g.stats.get('netIn')} out ${g.stats.get('netOut')}`);
   }
 

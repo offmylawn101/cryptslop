@@ -16,13 +16,14 @@ const relay = new Relay({ setTimer: (fn, ms) => { const t = { fn, ms }; timers.p
 const fireTimers = () => { const ts = timers; timers = []; for (const t of ts) t.fn(); };
 
 // a browser-like WebSocket whose other end is the relay
+let relayDelay = 0;
 const sockets = [];
 class FakeWS {
   constructor(url) {
     this.url = url; this.readyState = 0; this.bufferedAmount = 0; this.sent = [];
     sockets.push(this);
     setTimeout(() => {
-      this.h = relay.open({ send: (t) => { if (this.readyState === 1) setTimeout(() => this.onmessage && this.onmessage({ data: t }), 0); }, close: () => this.drop(), buffered: () => 0 });
+      this.h = relay.open({ send: (t) => { if (this.readyState === 1) setTimeout(() => this.onmessage && this.onmessage({ data: t }), relayDelay); }, close: () => this.drop(), buffered: () => 0 });
       this.readyState = 1; if (this.onopen) this.onopen();
     }, 0);
   }
@@ -149,6 +150,116 @@ ok(sk <= LIMITS.burst && sk > 100, `floods are rate limited (${sk} of ${LIMITS.b
 h.close();
 
 ok(new SoloNet('X').mode === 'solo', 'solo still works offline');
+
+// ================================================================ direct links (fake WebRTC)
+const pcs = new Map(); let pcN = 0;
+const NAT = { blocked: false, hold: false, waiting: [] };
+const releaseHold = () => { NAT.hold = false; const w = NAT.waiting; NAT.waiting = []; for (const pc of w) pc.tryLink(); };
+class FakeChannel {
+  constructor(pc, opts) { this.pc = pc; this.opts = opts; this.readyState = 'connecting'; this.bufferedAmount = 0; this.peer = null; }
+  send(d) { if (this.readyState !== 'open') throw new Error('closed'); const p = this.peer; setTimeout(() => { if (p.readyState === 'open' && p.onmessage) p.onmessage({ data: d }); }, 0); }
+  shut() { if (this.readyState === 'closed') return; this.readyState = 'closed'; if (this.onclose) this.onclose(); }
+}
+class FakePC {
+  constructor(cfg) { this.cfg = cfg; this.n = ++pcN; this.ch = {}; this.localDescription = null; this.remoteDescription = null; this.connectionState = 'new'; this.cands = []; }
+  createDataChannel(label, o) { const c = new FakeChannel(this, o); this.ch[o.id] = c; return c; }
+  async createOffer() { return { type: 'offer', sdp: 'pc' + this.n }; }
+  async createAnswer() { return { type: 'answer', sdp: 'pc' + this.n }; }
+  async setLocalDescription(d) { this.localDescription = d; pcs.set(d.sdp, this); setTimeout(() => this.onicecandidate && this.onicecandidate({ candidate: { candidate: 'c' + this.n } }), 0); this.tryLink(); }
+  async setRemoteDescription(d) { this.remoteDescription = d; this.remote = pcs.get(d.sdp); this.tryLink(); }
+  async addIceCandidate(c) { this.cands.push(c); }
+  tryLink() {
+    const o = this.remote;
+    if (!o || o.remote !== this || !this.localDescription || !o.localDescription || NAT.blocked || this.linked) return;
+    if (NAT.hold) { NAT.waiting.push(this); return; }
+    this.linked = o.linked = true;
+    setTimeout(() => {
+      for (const id of Object.keys(this.ch)) {
+        const a = this.ch[id], b = o.ch[id]; a.peer = b; b.peer = a; a.readyState = b.readyState = 'open';
+      }
+      this.connectionState = o.connectionState = 'connected';
+      for (const c of [...Object.values(this.ch), ...Object.values(o.ch)]) if (c.onopen) c.onopen();
+    }, 5);
+  }
+  close() {
+    if (this.connectionState === 'closed') return;
+    this.connectionState = 'closed';
+    for (const c of Object.values(this.ch)) c.shut();
+    const o = this.remote && this.remote.remote === this ? this.remote : null;
+    if (o) o.close();
+  }
+}
+const p2p = (id, name, extra = {}) => { const n = new RelayNet({ url: 'ws://test/net', id, name, WebSocket: FakeWS, RTC: FakePC, linkTimeout: 300, ...extra }); n.got = []; n.on('message', (f, m) => n.got.push([f, m])); n.log = []; for (const ev of ['joined', 'peerReady', 'peerLeft', 'hostChanged', 'kicked']) n.on(ev, (...x) => n.log.push([ev, ...x])); return n; };
+const serverFrames = (n) => n.ws ? n.ws.sent.filter((t) => t.startsWith('{"k":"m"')).length : 0;
+const settle = async (ms = 60) => { await new Promise((r) => setTimeout(r, ms)); await flush(10); };
+
+const ha = p2p('Phost00000000', 'HOST'), hb = p2p('Pjoin00000000', 'JOIN'), hc = p2p('Pthird0000000', 'THIRD');
+const pcode = await ha.host();
+await hb.join(pcode); await settle();
+ok(ha.linkState('Pjoin00000000') === 'direct' && hb.linkState('Phost00000000') === 'direct', 'two players link directly (WebRTC)');
+ok(Object.keys(relay.lobbies.get(pcode)).length && ha.links.get('Pjoin00000000').initiator !== hb.links.get('Phost00000000').initiator, 'exactly one side makes the offer');
+const sA = serverFrames(ha);
+ha.broadcast({ t: 'snap', n: 1 }, false); ha.broadcast({ t: 'ev', n: 2 }, true); hb.sendTo('Phost00000000', { t: 'hit' }, true);
+await settle(); ha.poll(); hb.poll();
+ok(hb.got.some(([f, m]) => f === 'Phost00000000' && m.t === 'snap') && hb.got.some(([, m]) => m.t === 'ev') && ha.got.some(([, m]) => m.t === 'hit'), 'game messages arrive over the direct link');
+ok(serverFrames(ha) === sA, 'with a direct link, no game messages go through the server');
+ok(ha.links.get('Pjoin00000000').sent >= 2, 'the direct link carried them');
+
+await hc.join(pcode); await settle();
+ok(hc.directCount() === 2 && ha.directCount() === 2 && hb.directCount() === 2, 'three players: a full mesh of direct links');
+
+// ordering across the switch: a reliable message sent through the server just before the link opens,
+// then one sent directly, must arrive in that order even when the server path is slower
+const o1 = p2p('Oa00000000000', 'OA'), o2 = p2p('Ob00000000000', 'OB');
+const ocode = await o1.host();
+NAT.hold = true; // signaling finishes, but the link may not open yet
+await o2.join(ocode); await settle();
+ok(o1.linkState('Ob00000000000') === 'relay', 'held: the link is not open yet');
+relayDelay = 300; // the server path is now much slower than the direct path
+o1.sendTo('Ob00000000000', { t: 'seq', n: 1 }, true); // no link yet: goes through the server
+releaseHold(); await new Promise((r) => setTimeout(r, 15)); await flush(3);
+ok(o1.linkState('Ob00000000000') === 'direct', 'the link opened while a server message was still in flight');
+o1.sendTo('Ob00000000000', { t: 'seq', n: 2 }, true); // goes direct, and would overtake n=1
+o1.sendTo('Ob00000000000', { t: 'seq', n: 3 }, true);
+await settle(700); o2.poll();
+const seq = o2.got.filter(([, m]) => m.t === 'seq').map(([, m]) => m.n);
+ok(seq.join(',') === '1,2,3', `reliable messages stay in order across the switch to direct (${seq})`);
+relayDelay = 0;
+
+// strict NAT: no direct link, everything falls back to the server
+NAT.blocked = true;
+const n1 = p2p('Na00000000000', 'NA'), n2 = p2p('Nb00000000000', 'NB');
+const ncode = await n1.host(); await n2.join(ncode);
+await settle(400);
+ok(n1.linkState('Nb00000000000') === 'relay' && n2.linkState('Na00000000000') === 'relay', 'when players cannot link directly, they stay on the server path');
+n1.broadcast({ t: 'snap' }, false); n2.sendTo('Na00000000000', { t: 'hit' }, true);
+await settle(); n1.poll(); n2.poll();
+ok(n2.got.some(([, m]) => m.t === 'snap') && n1.got.some(([, m]) => m.t === 'hit'), 'and the game still works through the server');
+NAT.blocked = false;
+await settle(3400); // the offering side retries once
+ok(n1.linkState('Nb00000000000') === 'direct', 'one retry later (network allows it now) they link directly');
+
+// a direct link dies mid-game: fall back to the server without losing the game
+const lk = ha.links.get('Pjoin00000000');
+lk.pc.close(); await settle();
+ok(ha.linkState('Pjoin00000000') === 'relay', 'a dropped direct link falls back to the server');
+hb.got.length = 0;
+ha.broadcast({ t: 'after-drop' }, true); await settle(); hb.poll();
+ok(hb.got.some(([, m]) => m.t === 'after-drop'), 'messages keep flowing after a direct link drops');
+await settle(3400);
+ok(ha.linkState('Pjoin00000000') === 'direct' || hb.linkState('Phost00000000') === 'direct', 'and the pair re-links directly');
+
+// leaving closes links
+await hc.leave(); await settle();
+ok(!ha.links.has('Pthird0000000') && !hb.links.has('Pthird0000000') && hc.links.size === 0, 'leaving closes every direct link');
+
+// no WebRTC in this browser: pure server path
+const nr = p2p('Rnortc0000000', 'R', { RTC: null });
+await nr.join(pcode); await settle();
+ok(nr.directCount() === 0 && nr.links.size === 0, 'without WebRTC a player uses the server path only');
+ha.broadcast({ t: 'mixed' }, true); await settle(); nr.poll(); hb.poll();
+ok(nr.got.some(([, m]) => m.t === 'mixed'), 'a mixed lobby (some direct, some not) reaches everyone');
+for (const n of [ha, hb, nr, o1, o2, n1, n2]) await n.leave();
 
 console.log(`relay: ${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

@@ -26,6 +26,9 @@ First read the memory file C:\Users\npart\.claude\projects\C--Users-npart\memory
 5. Run node tools/autopush.cjs and make sure it passes. It uploads to Wavedash and also updates cryptslop.com.
 6. Publish in Chrome: https://wavedash.com/dev-portal/max-bidding/cryptslop/builds, Publish on the newest build, title Wishes: Batch N, a one-line summary, notify players OFF, confirm it is live, close the tab.
    If an older uploaded build was never published, the newest build includes it: say so in the summary.
+DEADLINE: the stream goes live at 3 PM Eastern, and every wish must be built AND published on Wavedash before then.
+This task runs at 11:07 and again at 13:30 as a backup. If it is already past 14:15, build the simplest version of each
+remaining wish so it still ships in time. Never leave a finished build unpublished.
 If the board is empty, still check step 6: if the newest uploaded build is not the published one, publish it.
 Don't use subagents. Never write or print secrets.
 End with a short summary of what was built and published.
