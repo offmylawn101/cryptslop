@@ -65,6 +65,10 @@ node tests/features.test.mjs  # vaults, gates, horse, dash/slide/wall-kick, parr
 
 **Multiplayer:** the lobby host simulates the world and broadcasts 20 Hz snapshots on the unreliable channel. Events, hits, and boons go over the reliable channel. Every player broadcasts their own movement at 30 Hz, so movement stays client-side and responsive. If the host leaves, Wavedash promotes another member, who rebuilds the simulation from their last snapshot and the run continues.
 
+## cryptslop.com
+
+The same build also runs at https://cryptslop.com (and www). A Linux box runs `tools/site/server.cjs` as the systemd service `cryptslop-site` on 127.0.0.1:8787, and a Cloudflare Tunnel routes both hostnames to it. `tools/autopush.cjs` redeploys it after every upload (`node tools/site/deploy.cjs` does it by hand; the host and key come from the git-ignored `.claude/site.json`). Without the Wavedash SDK there, co-op only works between tabs of one browser.
+
 ## Publishing to Wavedash
 
 1. Install the CLI (PowerShell): `irm https://wavedash.com/cli/install.ps1 | iex`
