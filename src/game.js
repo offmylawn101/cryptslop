@@ -34,6 +34,7 @@ import { installWishBatch16Client } from './wishbatch16.js';
 import { installWishBatch17Client } from './wishbatch17.js';
 import { installWishBatch18Client } from './wishbatch18.js';
 import { installWishBatch19Client } from './wishbatch19.js';
+import { installWishBatch20Client } from './wishbatch20.js';
 import { installPerks } from './perks.js';
 import { installQuests } from './quests.js';
 import { installParryFx } from './parryfx.js';
@@ -2951,6 +2952,7 @@ installWishBatch16Client(Game, UI); // the sixteenth batch: PRIDE MODE, THE GOON
 installWishBatch17Client(Game, UI); // the seventeenth batch: THE ONE-HITTER, AN ELEMENT OF YOUR CHOICE, THE STRONGEST KICK, THE ONE IN TEN THOUSAND (wishbatch17.js)
 installWishBatch18Client(Game, UI); // the eighteenth batch: THE CUDDLE ROOM, EVIL BOB (wishbatch18.js)
 installWishBatch19Client(Game, UI); // the nineteenth batch: THE STATUE OF YOU (wishbatch19.js)
+installWishBatch20Client(Game); // the twentieth batch: THE DUNCE CAP (wishbatch20.js)
 installShapeFx(Game); // explosions are spheres, slams are rings on the ground: no particles (shapefx.js)
 installWishes(Game, UI); // the PETITION BEE: players wish for what chat builds next (wishes.js)
 installSaber(Game); // the LIGHT SABER (saber.js)
