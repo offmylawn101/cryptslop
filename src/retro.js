@@ -181,6 +181,7 @@ const postFrag = /* glsl */ `
   uniform vec2 uRes;
   uniform float uHurt;
   uniform float uScan;
+  uniform float uGreen;
   varying vec2 vUv;
   float bayer(vec2 p) {
     ivec2 i = ivec2(mod(p, 4.0));
@@ -202,6 +203,12 @@ const postFrag = /* glsl */ `
     float vig = dot(q, q);
     c = mix(c, vec3(0.7, 0.0, 0.0), clamp(uHurt * (0.25 + vig * 3.0), 0.0, 0.85));
     c *= 1.0 - vig * 0.9; // vignette
+    // GREEN MODE (wishbatch22.js): lush retro emerald color grade
+    if (uGreen > 0.01) {
+      float lum = dot(c, vec3(0.299, 0.587, 0.114));
+      vec3 gc = vec3(lum * 0.22 + c.r * 0.14, clamp(lum * 0.88 + c.g * 0.48 + 0.04, 0.0, 1.0), lum * 0.18 + c.b * 0.14);
+      c = mix(c, gc, uGreen);
+    }
     // UI layer (already pixel-aligned to the same low-res grid)
     vec4 ui = texture2D(tUI, vUv);
     c = mix(c, ui.rgb, ui.a);
@@ -241,7 +248,7 @@ export class RetroRenderer {
     this.postMat = new THREE.ShaderMaterial({
       uniforms: {
         tScene: { value: null }, tUI: { value: this.uiTex }, uRes: { value: new THREE.Vector2(1, 1) },
-        uHurt: { value: 0 }, uScan: { value: 0.12 },
+        uHurt: { value: 0 }, uScan: { value: 0.12 }, uGreen: { value: 0 },
       },
       vertexShader: postVert, fragmentShader: postFrag, depthTest: false, depthWrite: false,
     });
