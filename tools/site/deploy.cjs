@@ -15,7 +15,33 @@ const HOST = process.env.CRYPTSLOP_SITE_HOST || cfg.host;
 const KEY = process.env.CRYPTSLOP_SITE_KEY || cfg.key;
 const SSH = ['-i', KEY, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15'];
 
+function deployLocal() {
+  const tgz = path.join(os.tmpdir(), `cryptslop-web-${process.pid}.tgz`);
+  const opts = { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', timeout: 300000 };
+  try {
+    execFileSync('tar', ['czf', tgz, '--exclude=*.map', '-C', path.join(ROOT, 'web'), '.'], opts);
+    const script = [
+      'set -e',
+      'sudo rm -rf /opt/cryptslop/web.new && sudo mkdir -p /opt/cryptslop/web.new',
+      'sudo tar xzf "$1" -C /opt/cryptslop/web.new',
+      'sudo rm -rf /opt/cryptslop/web.old && sudo mv /opt/cryptslop/web /opt/cryptslop/web.old',
+      'sudo mv /opt/cryptslop/web.new /opt/cryptslop/web',
+      'sudo chmod -R a+rX /opt/cryptslop/web',
+      // the server code only restarts when it changed (a restart drops everyone's co-op sockets for a moment)
+      'changed=0; for f in server.cjs relay.cjs; do if ! sudo cmp -s "$2/$f" "/opt/cryptslop/$f"; then sudo install -m 644 "$2/$f" "/opt/cryptslop/$f"; changed=1; fi; done',
+      'if [ $changed = 1 ]; then sudo systemctl restart cryptslop-site; sleep 1; fi',
+      'curl -fsS -o /dev/null -w "%{http_code}" http://127.0.0.1:8787/main.bundle.js',
+    ].join('\n');
+    const code = execFileSync('bash', ['-c', script, 'deployLocal', tgz, __dirname], opts).trim();
+    if (code !== '200') throw new Error(`site check returned ${code}`);
+    return true;
+  } finally { try { fs.unlinkSync(tgz); } catch (e) { /* already gone */ } }
+}
+
 function deploySite() {
+  if (process.platform === 'linux' && fs.existsSync('/opt/cryptslop') && process.env.CRYPTSLOP_SITE_REMOTE !== '1') {
+    return deployLocal();
+  }
   if (!HOST || !KEY) throw new Error('no host/key in .claude/site.json');
   if (!fs.existsSync(KEY)) throw new Error(`ssh key not found: ${KEY}`);
   const tgz = path.join(os.tmpdir(), `cryptslop-web-${process.pid}.tgz`);
