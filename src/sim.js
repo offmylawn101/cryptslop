@@ -19,6 +19,7 @@ import { installWishBatch15 } from './wishbatch15.js';
 import { installWishBatch16 } from './wishbatch16.js';
 import { installWishBatch17 } from './wishbatch17.js';
 import { installWishBatch18 } from './wishbatch18.js';
+import { installWishBatch23 } from './wishbatch23.js';
 import { generateFloor, bfs, lineOfSight, openVault, propUnder, inLounge, isPit, T, W, H, WALL, PAD } from './mapgen.js';
 import {
   ENEMIES, ENEMY_TYPES, SCORE, countUp, maxHpFor, modSum, TIERS, AFFIX_IDS, SLAMMERS, FINGLER_CHANCE, COLLAB_FINGLER_CHANCE, isCollabWeek, REVIVE,
@@ -1660,3 +1661,4 @@ installWishBatch15(Sim); // the fifteenth batch: THE WITHERED KING (wishbatch15.
 installWishBatch16(Sim); // the sixteenth batch: THE BLASTHEAD (wishbatch16.js)
 installWishBatch17(Sim); // the seventeenth batch: THE ONE IN TEN THOUSAND (wishbatch17.js)
 installWishBatch18(Sim); // the eighteenth batch: EVIL BOB, and nothing spawns in THE CUDDLE ROOM (wishbatch18.js)
+installWishBatch23(Sim); // the twenty-third batch: SNACKLAND, CHEESE, M1A2 ABRAMS, BOSS MINIGAME SHIELD, A GUN, THE FLUSH FIEND (wishbatch23.js)

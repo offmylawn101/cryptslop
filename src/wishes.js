@@ -188,6 +188,19 @@ const CSS = `
 .wb-steps{margin:6px 0 4px 20px;padding:0;font-size:13px;line-height:1.45}
 .wb-intro-r{font-size:12px;color:${C.hot};font-weight:700}
 .wb-foot{padding:0 14px 10px;font-size:11px;color:${C.dim};display:flex;gap:10px;align-items:center}
+@media (max-width: 640px) {
+  .wb{width:100vw;height:100dvh;max-height:100vh;border-width:2px;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+  .wb-head{padding:8px 10px 6px}
+  .wb-title{font-size:17px}
+  .wb-sub{font-size:11px}
+  .wb-compose{padding:8px 10px}
+  .wb-ta{min-height:54px;font-size:16px}
+  .wb-row{flex-wrap:wrap;gap:6px}
+  .wb-tabs{padding:6px 10px 0;flex-wrap:wrap}
+  .wb-tab{font-size:11px;padding:6px 8px}
+  .wb-list{margin:0 10px 8px}
+  .wb-foot{padding:0 10px 8px;flex-wrap:wrap}
+}
 `;
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }

@@ -141,8 +141,9 @@ export class UI {
     const g = this.g, ctx = this.ctx, W = this.W, H = this.H, cx = Math.floor(W / 2), w = g.world;
     if (!g.offers.length || g.dead || g.casino.open || !w) return;
     const offer = g.offers[0];
-    const cw = Math.min(110, Math.floor((W - 160) / 3));
-    const descs = offer.map((id) => wrap(UPGRADES[id].desc, Math.floor((cw - 8) / 4)).slice(0, 3));
+    const padX = W < 340 ? 12 : 160;
+    const cw = Math.max(72, Math.min(110, Math.floor((W - padX) / 3)));
+    const descs = offer.map((id) => wrap(UPGRADES[id].desc, Math.max(10, Math.floor((cw - 8) / 4))).slice(0, 3));
     const chh = 38 + 7 * Math.max(2, ...descs.map((d) => d.length)); // room under the words for the CLASS ONLY line
     const total = cw * 3 + 8;
     const x0 = Math.round(cx - total / 2), y0 = H - chh - 30;
@@ -259,8 +260,9 @@ export class UI {
     ];
     lines.forEach(([k, v, c], i) => { drawText(ctx, k, W / 2 - 6, 40 + i * 13, C.dim, 1, 'right'); drawText(ctx, v.slice(0, Math.floor((W / 2 - 10) / 6)), W / 2 + 6, 40 + i * 13, c); });
     drawSmall(ctx, 'THIS SCREEN IS A JOKE ABOUT DARK PATTERNS. NOTHING HERE COSTS ANYTHING. NO REAL MONEY EXISTS IN CRYPTSLOP.', W / 2, H - 34, C.dim, 'center');
-    this.button('CLAIM NOTHING', Math.round(W / 2 - 100), H - 22, 95, 14, () => { this.toast('YOU CLAIMED NOTHING. CONGRATULATIONS.'); g.sound.play('jackpot'); }, { color: C.green });
-    this.button('NO THANKS, I HATE FREE THINGS', Math.round(W / 2 + 5), H - 22, Math.min(W / 2 - 10, 170), 14, () => { this.screen = 'title'; }, { color: C.dim });
+    const bw1 = Math.min(95, Math.floor(W / 2) - 8), bw2 = Math.min(170, Math.floor(W / 2) - 8);
+    this.button('CLAIM NOTHING', Math.round(W / 2 - bw1 - 3), H - 22, bw1, 14, () => { this.toast('YOU CLAIMED NOTHING. CONGRATULATIONS.'); g.sound.play('jackpot'); }, { color: C.green });
+    this.button(bw2 < 120 ? 'NO THANKS' : 'NO THANKS, I HATE FREE THINGS', Math.round(W / 2 + 3), H - 22, bw2, 14, () => { this.screen = 'title'; }, { color: C.dim });
   }
 
   // ---------------- leaving (confirmshaming, played for laughs) ----------------
@@ -282,47 +284,51 @@ export class UI {
     const t = g.time + (g.demoT || 0);
     for (let k = 0; k < 3; k++) { const yy = Math.floor(((t * 37 + k * 83) % (H + 20)) - 10); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(0, yy, W, 1 + k); }
     const title = g.settings && g.settings.classic ? 'CRYPTHOP' : 'CRYPTSLOP'; // CRYPTHOP CLASSIC (wishbatch6.js)
-    const scale = W > 360 ? 5 : 4;
+    const scale = W >= 360 ? 5 : W >= 290 ? 4 : 3;
     const tw = textWidth(title, scale);
     const x = W / 2 - tw / 2;
     const glitch = Math.floor(t * 2) % 7 === 0 ? Math.round(Math.sin(t * 90) * 2) : 0;
     for (let i = 0; i < title.length; i++) {
-      const y = 14 + Math.round(Math.sin(t * 3 + i * 0.6) * 2);
+      const y = 12 + Math.round(Math.sin(t * 3 + i * 0.6) * 2);
       drawText(ctx, title[i], x + i * 6 * scale - 1 + glitch, y, 'rgba(79,240,255,0.8)', scale, 'left');
       drawText(ctx, title[i], x + i * 6 * scale + 1 - glitch, y, 'rgba(255,79,216,0.8)', scale, 'left');
       drawText(ctx, title[i], x + i * 6 * scale, y, i % 2 ? '#ffb030' : '#ffd040', scale, 'left');
     }
     this.metaLine = this.metaLine || META_LINES[Math.floor(Math.random() * META_LINES.length)];
     if (Math.floor(t / 6) !== this.metaT) { this.metaT = Math.floor(t / 6); this.metaLine = META_LINES[this.metaT % META_LINES.length]; }
-    drawText(ctx, this.metaLine, W / 2, 14 + 8 * scale, C.text, 1, 'center');
+    const maxSmall = Math.max(20, Math.floor((W - 12) / 4));
+    const maxMed = Math.max(16, Math.floor((W - 12) / 6));
+    drawText(ctx, this.metaLine.slice(0, maxMed), W / 2, 12 + 8 * scale, C.text, 1, 'center');
     const opens = g.meta.opens || 1;
-    drawSmall(ctx, opens > 1 ? `YOU HAVE BEEN HERE ${opens} TIMES. IT REMEMBERS.` : 'BHOP / PARRY / BUILD / BOSS RUSH / RIDE THE HORSE', W / 2, 24 + 8 * scale, C.dim, 'center');
-    const bw = 130, bh = 13, bx = Math.round(W / 2 - bw / 2);
-    let by = 18 + 8 * scale + 14;
+    drawSmall(ctx, (opens > 1 ? `YOU HAVE BEEN HERE ${opens} TIMES. IT REMEMBERS.` : 'BHOP / PARRY / BUILD / BOSS RUSH / RIDE THE HORSE').slice(0, maxSmall), W / 2, 22 + 8 * scale, C.dim, 'center');
+    const bw = Math.min(130, W - 20), bh = H < 250 ? 12 : 13, gap = H < 250 ? 2 : 3, bx = Math.round(W / 2 - bw / 2);
+    let by = 16 + 8 * scale + 14;
     // multiplayer first: PLAY drops you into an open lobby (or opens one)
-    this.button('PLAY', bx, by, bw, bh + 4, () => g.quickPlay(), { color: C.green }); by += bh + 7;
+    this.button('PLAY', bx, by, bw, bh + 3, () => g.quickPlay(), { color: C.green }); by += bh + 3 + gap;
     // the Petition Bee, right under PLAY: chat builds this game (wishes.js)
     if (g.wishes) { // always there, right under PLAY (before the server is up, the board says so)
       const pulse = !g.wished && Math.sin(t * 5) > 0;
-      this.button(g.wished ? 'MAKE A WISH' : 'MAKE A WISH (NEW!)', bx, by, bw, bh + 2, () => g.openWishes(), { color: pulse ? C.green : C.hot }); by += bh + 6;
+      this.button(g.wished ? 'MAKE A WISH' : 'MAKE A WISH (NEW!)', bx, by, bw, bh + 2, () => g.openWishes(), { color: pulse ? C.green : C.hot }); by += bh + 2 + gap;
     }
-    this.button('SOLO RUN', bx, by, bw, bh, () => g.startSolo()); by += bh + 3;
-    this.button('HOST A LOBBY', bx, by, bw, bh, () => g.hostCoop()); by += bh + 3;
-    this.button('BROWSE LOBBIES', bx, by, bw, bh, () => { this.screen = 'browser'; this.back = 'title'; this.lobbyTimer = 0; }); by += bh + 3;
-    this.button(`FRIENDS (${g.friends.friends.length})`, bx, by, bw, bh, () => { this.screen = 'friends'; this.back = 'title'; this.lobbyTimer = 0; }); by += bh + 3;
-    this.button('SETTINGS', bx, by, bw, bh, () => { this.screen = 'settings'; this.back = 'title'; }); by += bh + 3;
-    this.button('HOW TO PLAY', bx, by, bw, bh, () => { this.screen = 'help'; this.back = 'title'; }); by += bh + 3;
+    this.button('SOLO RUN', bx, by, bw, bh, () => g.startSolo()); by += bh + gap;
+    this.button('HOST A LOBBY', bx, by, bw, bh, () => g.hostCoop()); by += bh + gap;
+    this.button('BROWSE LOBBIES', bx, by, bw, bh, () => { this.screen = 'browser'; this.back = 'title'; this.lobbyTimer = 0; }); by += bh + gap;
+    this.button(`FRIENDS (${g.friends.friends.length})`, bx, by, bw, bh, () => { this.screen = 'friends'; this.back = 'title'; this.lobbyTimer = 0; }); by += bh + gap;
+    this.button('SETTINGS', bx, by, bw, bh, () => { this.screen = 'settings'; this.back = 'title'; }); by += bh + gap;
+    this.button('HOW TO PLAY', bx, by, bw, bh, () => { this.screen = 'help'; this.back = 'title'; }); by += bh + gap;
     // the side column: the archive, VR, the BEE PASS
-    const sx = Math.min(W - 70, bx + bw + 8), sw = 62;
-    let sy = 18 + 8 * scale + 14;
-    if (sx > bx + bw) {
-      this.button('ARCHIVE', sx, sy, sw, bh, () => { this.screen = 'archive'; this.archPage = 0; this.archOpen = null; }, { color: C.blue }); sy += bh + 3;
-      if (g.xr && g.xr.supported) { this.button('ENTER VR', sx, sy, sw, bh, () => g.xr.enter(), { color: C.green }); sy += bh + 3; }
-      this.button('BEE PASS', sx, sy, sw, bh, () => { this.screen = 'beepass'; }, { color: C.pink }); sy += bh + 3;
+    const sw = 62, sx = Math.min(W - sw - 4, bx + bw + 8);
+    let sy = 16 + 8 * scale + 14;
+    if (sx > bx + bw + 2) {
+      this.button('ARCHIVE', sx, sy, sw, bh, () => { this.screen = 'archive'; this.archPage = 0; this.archOpen = null; }, { color: C.blue }); sy += bh + gap;
+      if (g.xr && g.xr.supported) { this.button('ENTER VR', sx, sy, sw, bh, () => g.xr.enter(), { color: C.green }); sy += bh + gap; }
+      this.button('BEE PASS', sx, sy, sw, bh, () => { this.screen = 'beepass'; }, { color: C.pink }); sy += bh + gap;
     } else {
-      this.button('ARCHIVE', bx, by, Math.floor(bw / 2) - 2, bh, () => { this.screen = 'archive'; this.archPage = 0; this.archOpen = null; }, { color: C.blue });
-      if (g.xr && g.xr.supported) this.button('VR', bx + Math.floor(bw / 2) + 2, by, Math.floor(bw / 2) - 2, bh, () => g.xr.enter(), { color: C.green });
-      by += bh + 3;
+      const hw = Math.floor(bw / 2) - 2;
+      this.button('ARCHIVE', bx, by, hw, bh, () => { this.screen = 'archive'; this.archPage = 0; this.archOpen = null; }, { color: C.blue });
+      this.button('BEE PASS', bx + hw + 4, by, bw - hw - 4, bh, () => { this.screen = 'beepass'; }, { color: C.pink });
+      by += bh + gap;
+      if (g.xr && g.xr.supported) { this.button('ENTER VR', bx, by, bw, bh, () => g.xr.enter(), { color: C.green }); by += bh + gap; }
     }
     if (this.invite) {
       this.button(`JOIN ${this.invite.from}`, bx, by, bw, bh, () => { const id = this.invite.lobbyId; this.invite = null; g.joinCoop(id); }, { color: C.green });
@@ -330,11 +336,11 @@ export class UI {
     if (g.wishes && g.wishes.api.ready) { // the wish ticker
       const n = g.wishWaiting, l = g.wishLatest;
       const news = l && l.built.length && Date.now() / 1000 - l.created < 3 * 86400 ? `CHAT JUST BUILT ${l.built.length} WISH${l.built.length === 1 ? '' : 'ES'}. ` : '';
-      drawSmall(ctx, `${news}${n ? `${n} WISHES WAITING. ` : ''}EVERY GOOD ONE GETS BUILT, MOST VOTED FIRST`, W / 2, H - 31, C.hot, 'center');
+      drawSmall(ctx, `${news}${n ? `${n} WISHES WAITING. ` : ''}EVERY GOOD ONE GETS BUILT, MOST VOTED FIRST`.slice(0, maxSmall), W / 2, H - 30, C.hot, 'center');
     }
     const streak = g.meta.streak && g.meta.streak.n > 1 ? `   DAY ${g.meta.streak.n} STREAK` : '';
-    drawText(ctx, g.bestFloor ? `DEEPEST FLOOR: ${g.bestFloor}   WAFERS: ${g.meta.wafers}${streak}` : 'BHOP. STRAFE. DESCEND.', W / 2, H - 22, C.dim, 1, 'center');
-    drawText(ctx, `PLAYING AS ${g.playerName}${g.cloud && g.cloud.on ? `  -  ${g.cloud.status}` : ''}`, W / 2, H - 12, C.dim, 1, 'center');
+    drawText(ctx, (g.bestFloor ? `DEEPEST FLOOR: ${g.bestFloor}   WAFERS: ${g.meta.wafers}${streak}` : 'BHOP. STRAFE. DESCEND.').slice(0, maxMed), W / 2, H - 21, C.dim, 1, 'center');
+    drawText(ctx, (`PLAYING AS ${g.playerName}${g.cloud && g.cloud.on ? `  -  ${g.cloud.status}` : ''}`).slice(0, maxMed), W / 2, H - 11, C.dim, 1, 'center');
   }
 
   drawBrowser(dt) {
@@ -393,21 +399,28 @@ export class UI {
       ['CLASSIC (FEWER BEES)', s.classic ? 'ON' : 'OFF', () => { s.classic = !s.classic; g.ui.toast(s.classic ? 'WELCOME BACK TO THE CRYPT. FEWER BEES. THE OLD STONE SHOWS UP ON THE NEXT FLOOR' : 'THE BEES ARE BACK. NEXT FLOOR'); }], // a wish (wishbatch6.js)
       ['WISH FEATURES', 'OPEN >', () => { this.screen = 'wishfx'; }],
     ];
-    // one column if it fits, else two side by side
-    const cols = 30 + rows.length * 14 > H - 34 ? 2 : 1;
-    const perCol = Math.ceil(rows.length / cols);
-    const pw = Math.min(cols === 2 ? Math.floor((W - 24) / 2) : W - 20, 260);
-    const step = Math.max(14, Math.min(17, Math.floor((H - 64) / perCol)));
-    rows.forEach(([label, val, fn, col], n) => {
-      const c = Math.floor(n / perCol), y = 30 + (n % perCol) * step;
+    // one column on narrow screens (with scrolling) or when it fits; two side by side on wide screens
+    const cols = (W >= 360 && 30 + rows.length * 14 > H - 34) ? 2 : 1;
+    const perCol = cols === 2 ? Math.ceil(rows.length / 2) : Math.max(6, Math.floor((H - 64) / 15));
+    const maxPage = cols === 2 ? 0 : Math.max(0, Math.ceil(rows.length / perCol) - 1);
+    this.setPage = Math.max(0, Math.min(maxPage, this.setPage || 0));
+    const shown = cols === 2 ? rows : rows.slice(this.setPage * perCol, (this.setPage + 1) * perCol);
+    const pw = Math.min(cols === 2 ? Math.floor((W - 24) / 2) : W - 16, 260);
+    const step = Math.max(14, Math.min(17, Math.floor((H - 64) / (cols === 2 ? perCol : Math.max(1, shown.length)))));
+    shown.forEach(([label, val, fn, col], n) => {
+      const c = cols === 2 ? Math.floor(n / perCol) : 0, y = 30 + (n % perCol) * step;
       const px = cols === 2 ? Math.round(W / 2 + (c === 0 ? -pw - 2 : 2)) : Math.round(W / 2 - pw / 2);
       this.panel(px, y, pw, step - 2);
-      drawText(ctx, label, px + 6, y + Math.floor((step - 9) / 2), C.text);
-      drawText(ctx, val, px + pw - 46, y + Math.floor((step - 9) / 2), col || C.hot, 1, 'center');
+      drawText(ctx, label.slice(0, Math.max(8, Math.floor((pw - 96) / 6))), px + 5, y + Math.floor((step - 9) / 2), C.text);
+      drawText(ctx, String(val).slice(0, 10), px + pw - 46, y + Math.floor((step - 9) / 2), col || C.hot, 1, 'center');
       this.button('<', px + pw - 86, y + 1, 12, step - 4, () => { fn(-1); g.saveSettings(); });
       this.button('>', px + pw - 18, y + 1, 12, step - 4, () => { fn(1); g.saveSettings(); });
     });
-    drawSmall(ctx, 'EXACT VALUES: OPEN THE CONSOLE WITH ` OR F1, E.G. "SENSITIVITY 1.873"', W / 2, H - 28, C.dim, 'center');
+    if (maxPage > 0) {
+      this.button('< PREV', 8, H - 19, 54, 14, () => { this.setPage = Math.max(0, this.setPage - 1); }, { disabled: this.setPage <= 0 });
+      this.button('NEXT >', W - 62, H - 19, 54, 14, () => { this.setPage = Math.min(maxPage, this.setPage + 1); }, { disabled: this.setPage >= maxPage });
+    }
+    drawSmall(ctx, 'EXACT VALUES: OPEN THE CONSOLE WITH ` OR F1, E.G. "SENSITIVITY 1.873"'.slice(0, Math.floor((W - 12) / 4)), W / 2, H - 28, C.dim, 'center');
     this.button('BACK', Math.round(W / 2 - 45), H - 19, 90, 14, () => { this.screen = this.back === 'pause' ? null : 'title'; });
   }
 
@@ -450,25 +463,25 @@ export class UI {
     drawText(ctx, 'PAUSED', W / 2, 24, C.hot, 3, 'center');
     const solo = g.net && g.net.mode === 'solo';
     drawSmall(ctx, solo ? 'THE HIVE HOLDS ITS BREATH. NOTHING MOVES UNTIL YOU RETURN.' : 'CO-OP: THE HIVE KEEPS MOVING. YOUR FRIENDS ARE STILL FIGHTING.', W / 2, 50, solo ? C.green : C.red, 'center');
-    const bw = 130, bh = 15, bx = Math.round(W / 2 - bw / 2);
-    let by = 62;
-    this.button('RESUME', bx, by, bw, bh, () => g.lock()); by += bh + 4;
+    const bw = Math.min(130, W - 20), bh = H < 250 ? 13 : 15, gap = H < 250 ? 2 : 4, bx = Math.round(W / 2 - bw / 2);
+    let by = H < 250 ? 54 : 62;
+    this.button('RESUME', bx, by, bw, bh, () => g.lock()); by += bh + gap;
     if (g.net && g.net.mode === 'relay' && g.net.online) {
       this.button(`INVITE: ${g.net.lobbyId}`, bx, by, bw, bh, async () => {
         const link = await g.net.inviteLink();
         this.toast(link ? (g.net.copied ? 'INVITE LINK COPIED' : link.replace(/^https:\/\//, '').toUpperCase()) : 'COULD NOT GET LINK');
       });
-      by += bh + 4;
+      by += bh + gap;
     }
-    if (g.porridgeShopActive && g.porridgeShopActive()) { this.button(`EXCLUSIVE SHOP ${Math.ceil(g.porridgeShopLeft())}S`, bx, by, bw, bh, () => g.showPorridgeShop(), { color: C.pink }); by += bh + 4; }
-    else if ((g.meta.porridge || 0) > 0 && g.openPorridgeShop) { this.button(`PORRIDGE SHOP X${g.meta.porridge}`, bx, by, bw, bh, () => { const msg = g.openPorridgeShop(); if (this.screen !== 'porridge') this.toast(msg); }, { color: C.pink }); by += bh + 4; }
-    this.button('MAKE A WISH', bx, by, bw, bh, () => g.openWishes(), { color: C.hot }); by += bh + 4;
-    this.button(g.settings.clutter === 0 ? 'DECLUTTER: ON' : 'DECLUTTER: OFF', bx, by, bw, bh, () => { const s = g.settings; if (s.clutter === 0) s.clutter = s.clutterWas ?? 2; else { s.clutterWas = s.clutter ?? 2; s.clutter = 0; } g.saveSettings(); }, { color: C.blue }); by += bh + 4;
-    if (g.wishOn && g.wishOn('disguise')) { this.button(g.settings.botLook ? 'LOOK LIKE A BOT: ON' : 'LOOK LIKE A BOT: OFF', bx, by, bw, bh, () => { g.settings.botLook = !g.settings.botLook; g.saveSettings(); }, { color: C.blue }); by += bh + 4; } // a wish (wishbatch2.js)
-    this.button('SETTINGS', bx, by, bw, bh, () => { this.screen = 'settings'; this.back = 'pause'; }); by += bh + 4;
-    this.button('HOW TO PLAY', bx, by, bw, bh, () => { this.screen = 'help'; this.back = 'pause'; }); by += bh + 4;
-    if (g.xr && g.xr.supported && !g.xr.session) { this.button('ENTER VR', bx, by, bw, bh, () => g.xr.enter(), { color: C.green }); by += bh + 4; }
-    this.button(g.net && g.net.online ? 'LEAVE LOBBY' : 'QUIT RUN', bx, by, bw, bh, () => { this.screen = 'quit'; }, { color: C.red }); by += bh + 4;
+    if (g.porridgeShopActive && g.porridgeShopActive()) { this.button(`EXCLUSIVE SHOP ${Math.ceil(g.porridgeShopLeft())}S`, bx, by, bw, bh, () => g.showPorridgeShop(), { color: C.pink }); by += bh + gap; }
+    else if ((g.meta.porridge || 0) > 0 && g.openPorridgeShop) { this.button(`PORRIDGE SHOP X${g.meta.porridge}`, bx, by, bw, bh, () => { const msg = g.openPorridgeShop(); if (this.screen !== 'porridge') this.toast(msg); }, { color: C.pink }); by += bh + gap; }
+    this.button('MAKE A WISH', bx, by, bw, bh, () => g.openWishes(), { color: C.hot }); by += bh + gap;
+    this.button(g.settings.clutter === 0 ? 'DECLUTTER: ON' : 'DECLUTTER: OFF', bx, by, bw, bh, () => { const s = g.settings; if (s.clutter === 0) s.clutter = s.clutterWas ?? 2; else { s.clutterWas = s.clutter ?? 2; s.clutter = 0; } g.saveSettings(); }, { color: C.blue }); by += bh + gap;
+    if (g.wishOn && g.wishOn('disguise')) { this.button(g.settings.botLook ? 'LOOK LIKE A BOT: ON' : 'LOOK LIKE A BOT: OFF', bx, by, bw, bh, () => { g.settings.botLook = !g.settings.botLook; g.saveSettings(); }, { color: C.blue }); by += bh + gap; } // a wish (wishbatch2.js)
+    this.button('SETTINGS', bx, by, bw, bh, () => { this.screen = 'settings'; this.back = 'pause'; }); by += bh + gap;
+    this.button('HOW TO PLAY', bx, by, bw, bh, () => { this.screen = 'help'; this.back = 'pause'; }); by += bh + gap;
+    if (g.xr && g.xr.supported && !g.xr.session) { this.button('ENTER VR', bx, by, bw, bh, () => g.xr.enter(), { color: C.green }); by += bh + gap; }
+    this.button(g.net && g.net.online ? 'LEAVE LOBBY' : 'QUIT RUN', bx, by, bw, bh, () => { this.screen = 'quit'; }, { color: C.red }); by += bh + gap;
     if (g.net && g.net.online) {
       drawText(ctx, `LOBBY: ${g.net.peerCount() + 1} PLAYER(S)${g.net.isHost() ? ' - YOU HOST' : ''}`, W / 2, by + 2, C.dim, 1, 'center');
       let fy = by + 13;
@@ -634,7 +647,7 @@ export class UI {
     }
 
     if (w.boss) {
-      const bw = Math.min(200, W - 160), bx = Math.round(cx - bw / 2), by = (w.portalOpen ? 16 : 8) + top * 1.8;
+      const bw = Math.max(90, Math.min(200, W - (W < 340 ? 28 : 160))), bx = Math.round(cx - bw / 2), by = (w.portalOpen ? 16 : 8) + top * 1.8;
       drawText(ctx, ENEMY_NAMES[w.boss.type] || 'BOSS', cx, by, w.boss.type === 4 ? C.pink : C.red, 1, 'center');
       ctx.fillStyle = '#200'; ctx.fillRect(bx, by + 9, bw, 4);
       ctx.fillStyle = w.boss.type === 4 ? C.pink : C.red; ctx.fillRect(bx, by + 9, Math.round(bw * w.boss.hp), 4);
@@ -645,7 +658,7 @@ export class UI {
       let champ = null, cd = 32;
       for (const e of g.enemies.values()) if (e.tier === 2) { const d = Math.hypot(e.tx - m.pos.x, e.tz - m.pos.z); if (d < cd) { cd = d; champ = e; } }
       if (champ) {
-        const bw = Math.min(160, W - 180), bx = Math.round(cx - bw / 2), by = (w.portalOpen ? 16 : 8) + top * 1.8;
+        const bw = Math.max(90, Math.min(160, W - (W < 340 ? 28 : 180))), bx = Math.round(cx - bw / 2), by = (w.portalOpen ? 16 : 8) + top * 1.8;
         drawText(ctx, `CHAMPION: ${champName(champ.id)}`, cx, by, '#ff40c0', 1, 'center');
         drawSmall(ctx, champ.affixes.map((a) => AFFIXES[a].name).join(' + '), cx, by + 9, '#ffd040', 'center');
         ctx.fillStyle = '#200'; ctx.fillRect(bx, by + 16, bw, 3);
@@ -690,8 +703,8 @@ export class UI {
       for (const f of g.styleFeed.slice(0, 4)) { drawSmall(ctx, f.text.slice(0, 22), W - 6, ry, f.t < 0.5 ? C.dim : C.text, 'right'); ry += 7; }
     }
 
-    // the clutter: live telemetry columns
-    if (clutter >= 2) {
+    // the clutter: live telemetry columns (hidden on narrow mobile screens so the view stays clean)
+    if (clutter >= 2 && W >= 310) {
       const rows = g.stats.hud(g);
       const lineH = 7;
       let ly = Math.max(52 + top, modY + 2);
@@ -734,7 +747,7 @@ export class UI {
     } else if (g.lastStandId) drawSmall(ctx, `LAST BEE STANDING: ${g.net.nameOf(g.lastStandId)}`, cx, 46, C.red, 'center');
     // the weapon bag: 1-6 switch
     if (!g.dead && g.inv && g.inv.length > 1) {
-      const n = g.inv.length, sw = Math.min(46, Math.floor((W - 180) / INV_SLOTS)), x0 = Math.round(cx - (n * (sw + 2)) / 2), y0 = H - 13;
+      const n = g.inv.length, sw = Math.max(24, Math.min(46, Math.floor((W - (W < 340 ? 24 : 180)) / INV_SLOTS))), x0 = Math.round(cx - (n * (sw + 2)) / 2), y0 = H - 13;
       g.inv.forEach((wp, i) => {
         const x = x0 + i * (sw + 2), sel = i === g.invSel;
         ctx.fillStyle = sel ? 'rgba(255,208,64,0.3)' : 'rgba(14,10,28,0.7)'; ctx.fillRect(x, y0, sw, 11);

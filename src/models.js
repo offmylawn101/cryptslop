@@ -765,6 +765,21 @@ export function addHat(head, hat, mats) {
       part(h, new THREE.SphereGeometry(0.06, 8, 6), [1, 1, 1], { emissive: [0.8, 0.8, 0.8], pos: [0, 0.22, 0.13], mats });
       part(h, new THREE.SphereGeometry(0.03, 6, 4), [0, 0, 0], { emissive: [0.3, 0.1, 0.6], pos: [0, 0.22, 0.18], mats }); break;
     case 'halo': part(h, new THREE.TorusGeometry(0.17, 0.025, 4, 10), [0, 0, 0], { emissive: [1, 0.95, 0.5], pos: [0, 0.22, 0], rot: [Math.PI / 2, 0, 0], mats }); break;
+    case 'choco': // melted chocolate crown with wafer sticks and colorful sprinkles (wish batch 23, Seiru)
+      part(h, new THREE.CylinderGeometry(0.24, 0.27, 0.05, 8), [0.28, 0.14, 0.06], { emissive: [0.06, 0.02, 0.01], pos: [0, 0.02, 0], mats });
+      part(h, new THREE.CylinderGeometry(0.16, 0.2, 0.22, 8), [0.36, 0.18, 0.08], { emissive: [0.08, 0.03, 0.01], pos: [0, 0.15, 0], mats });
+      part(h, new THREE.CylinderGeometry(0.14, 0.17, 0.06, 8), [0.22, 0.1, 0.04], { pos: [0, 0.27, 0], mats });
+      // wafer sticks poking out
+      part(h, new THREE.BoxGeometry(0.045, 0.22, 0.045), [0.92, 0.78, 0.52], { emissive: [0.2, 0.14, 0.05], pos: [0.08, 0.34, -0.02], rot: [0.15, 0.2, -0.32], mats });
+      part(h, new THREE.BoxGeometry(0.045, 0.19, 0.045), [0.85, 0.65, 0.42], { emissive: [0.16, 0.1, 0.04], pos: [-0.08, 0.32, 0.02], rot: [-0.1, -0.15, 0.28], mats });
+      // chocolate drips and sprinkles
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2;
+        const sc = [[1, 0.35, 0.65], [0.35, 0.95, 0.6], [1, 0.9, 0.25], [0.4, 0.8, 1], [1, 0.55, 0.2]][k];
+        part(h, new THREE.BoxGeometry(0.04, 0.025, 0.025), sc, { emissive: sc.map((v) => v * 0.4), pos: [Math.cos(a) * 0.14, 0.26, Math.sin(a) * 0.14], rot: [0.2, a, 0.4], mats });
+        part(h, new THREE.BoxGeometry(0.035, 0.07, 0.035), [0.24, 0.11, 0.04], { pos: [Math.cos(a + 0.3) * 0.19, 0.06, Math.sin(a + 0.3) * 0.19], mats });
+      }
+      break;
   }
   return h;
 }

@@ -435,6 +435,7 @@ export const HATS = {
   crown: { name: 'TINY CROWN', cost: 400 },
   halo: { name: 'HALO', cost: 600 },
   verity: { name: 'THE VERITY', cost: 300 }, // wish batch 10 (Luxadactale): a tall violet hat with an eye that tells the truth
+  choco: { name: 'CHOCO HAT', cost: 220 }, // wish batch 23 (Seiru): melted chocolate crown with wafer sticks and sprinkles (free when you clear Snackland)
 };
 export const HAT_IDS = Object.keys(HATS);
 

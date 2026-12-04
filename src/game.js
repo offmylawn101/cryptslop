@@ -37,6 +37,7 @@ import { installWishBatch19Client } from './wishbatch19.js';
 import { installWishBatch20Client } from './wishbatch20.js';
 import { installWishBatch21Client } from './wishbatch21.js';
 import { installWishBatch22Client } from './wishbatch22.js';
+import { installWishBatch23Client } from './wishbatch23.js';
 import { installPerks } from './perks.js';
 import { installQuests } from './quests.js';
 import { installParryFx } from './parryfx.js';
@@ -256,6 +257,7 @@ export class Game {
       this.lookBy(e.movementX, e.movementY);
     });
     c.addEventListener('mousedown', (e) => {
+      if (this._lastTouchAt && Date.now() - this._lastTouchAt < 500) return; // ignore synthetic mouse event after touch tap
       this.sound.unlock();
       if (!this.locked) { this.ui.mouseMove(e); if (e.button === 0 && this.buddy.pointerDown(this.ui.mx, this.ui.my)) return; this.ui.click(e); return; }
       if (this.micro.open) { if (e.button === 0) this.micro.click(); return; }
@@ -281,6 +283,33 @@ export class Game {
       else if (!this.locked && this.ui.onWheel && this.ui.onWheel(e)) e.preventDefault(); // scrolling the changelog
     }, { passive: false });
     c.addEventListener('contextmenu', (e) => e.preventDefault());
+    // Mobile menu tap & vertical scroll directly on the canvas when unlocked
+    let tapY = null, tapMoved = false;
+    c.addEventListener('touchstart', (e) => {
+      if (this.locked || !e.changedTouches.length) return;
+      const t = e.changedTouches[0];
+      tapY = t.clientY; tapMoved = false;
+      this.ui.mouseMove(t);
+    }, { passive: true });
+    c.addEventListener('touchmove', (e) => {
+      if (this.locked || tapY == null || !e.changedTouches.length) return;
+      const t = e.changedTouches[0], dy = tapY - t.clientY;
+      if (Math.abs(dy) > 8) {
+        tapMoved = true; tapY = t.clientY;
+        if (this.ui.onWheel) this.ui.onWheel({ clientX: t.clientX, clientY: t.clientY, deltaY: dy * 1.4, deltaMode: 0 });
+      }
+    }, { passive: true });
+    c.addEventListener('touchend', (e) => {
+      if (this.locked || !e.changedTouches.length) return;
+      const t = e.changedTouches[0];
+      tapY = null;
+      if (tapMoved) { tapMoved = false; return; }
+      this._lastTouchAt = Date.now();
+      this.sound.unlock();
+      this.ui.mouseMove(t);
+      if (this.buddy.pointerDown(this.ui.mx, this.ui.my)) { this.buddy.pointerUp(); return; }
+      this.ui.click(t);
+    }, { passive: true });
     document.addEventListener('keydown', (e) => {
       if (this.wishOpen) return; // typing a wish (wishes.js): the game hears nothing
       this.sound.unlock();
@@ -2957,6 +2986,7 @@ installWishBatch19Client(Game, UI); // the nineteenth batch: THE STATUE OF YOU (
 installWishBatch20Client(Game); // the twentieth batch: THE DUNCE CAP (wishbatch20.js)
 installWishBatch21Client(Game); // the twenty-first batch: THE HOUSE (wishbatch21.js)
 installWishBatch22Client(Game, UI); // the twenty-second batch: GREEN MODE, KNIFE HANDS, THE DRINK AID MAN, HOCKEY SKATES, EAT POOP, OPTIONAL TUTORIAL, CAPTAIN PEARL SHELL, BARTY (wishbatch22.js)
+installWishBatch23Client(Game, UI); // the twenty-third batch: SNACKLAND & CHOCO HAT, CHEESE, M1A2 ABRAMS, BOSS MINIGAME SHIELD, A GUN, THE FLUSH FIEND, MOBILE UI (wishbatch23.js)
 installShapeFx(Game); // explosions are spheres, slams are rings on the ground: no particles (shapefx.js)
 installWishes(Game, UI); // the PETITION BEE: players wish for what chat builds next (wishes.js)
 installSaber(Game); // the LIGHT SABER (saber.js)

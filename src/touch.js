@@ -26,17 +26,33 @@ const HOLD_KEYS = { jump: 'Space', crouch: 'ShiftLeft', dash: 'KeyQ' };
 const DPAD = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
 
 const CSS = `
-#touch { position: fixed; inset: 0; z-index: 5; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; display: none; font-family: 'Courier New', monospace; font-weight: 700; }
+#touch { position: fixed; inset: 0; z-index: 5; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; display: none; font-family: 'Courier New', monospace; font-weight: 700; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; }
 #touch .b { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; white-space: pre; border-radius: 50%;
-  background: rgba(32, 16, 8, 0.45); border: 2px solid rgba(255, 208, 64, 0.75); color: #ffd040; font-size: 2.6vmin; line-height: 1.05; box-sizing: border-box; }
-#touch .b.on { background: rgba(255, 208, 64, 0.55); color: #201008; }
+  background: rgba(32, 16, 8, 0.52); border: 2px solid rgba(255, 208, 64, 0.78); color: #ffd040; font-size: clamp(10px, 2.5vmin, 16px); line-height: 1.05; box-sizing: border-box; }
+#touch .b.on { background: rgba(255, 208, 64, 0.6); color: #201008; }
 #touch .b.sq { border-radius: 14%; }
-#touch .b.hide { display: none; }
+#touch .b.hide { display: none !important; }
 #touch .b { transform: scale(var(--ts, 1)); } /* TOUCH BUTTON SIZE (a setting) */
-#touch .stick { position: absolute; width: 22vmin; height: 22vmin; margin: -11vmin 0 0 -11vmin; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); display: none; pointer-events: none; }
-#touch .knob { position: absolute; left: 50%; top: 50%; width: 9vmin; height: 9vmin; margin: -4.5vmin 0 0 -4.5vmin; border-radius: 50%; background: rgba(255, 208, 64, 0.6); }
-#touch .offer { position: absolute; border-radius: 8px; width: 26vw; height: 15vmin; top: 22vh; font-size: 2.4vmin; white-space: normal; padding: 1vmin; }
+#touch .topbar { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 6px); right: calc(env(safe-area-inset-right, 0px) + 6px); max-width: calc(100vw - 12px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; pointer-events: none; z-index: 7; }
+#touch .topbar .b { position: static; width: clamp(36px, 9.5vmin, 48px) !important; height: clamp(32px, 8.2vmin, 42px) !important; font-size: clamp(9px, 2.2vmin, 13px); pointer-events: auto; transform: none; }
+#touch .drawer { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 52px); right: calc(env(safe-area-inset-right, 0px) + 6px); max-width: min(260px, calc(100vw - 12px)); display: none; flex-wrap: wrap; justify-content: flex-end; gap: 6px; padding: 6px; background: rgba(14, 10, 28, 0.85); border: 2px solid rgba(255, 208, 64, 0.6); border-radius: 8px; z-index: 8; }
+#touch .drawer.open { display: flex; }
+#touch .drawer .b { position: static; width: clamp(44px, 11vmin, 56px) !important; height: clamp(34px, 8.5vmin, 42px) !important; font-size: clamp(9px, 2.2vmin, 12px); transform: none; }
+#touch .stick { position: absolute; width: 22vmin; height: 22vmin; margin: -11vmin 0 0 -11vmin; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); display: none; pointer-events: none; }
+#touch .knob { position: absolute; left: 50%; top: 50%; width: 9vmin; height: 9vmin; margin: -4.5vmin 0 0 -4.5vmin; border-radius: 50%; background: rgba(255, 208, 64, 0.65); }
+#touch .offer { position: absolute; border-radius: 8px; width: 30vw; max-width: 240px; min-height: 14vmin; top: 18vh; font-size: clamp(10px, 2.3vmin, 14px); white-space: normal; padding: 6px; transform: none; }
 #touch .tip { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); color: #ffd040; font-size: 4vmin; text-align: center; pointer-events: none; display: none; text-shadow: 2px 2px 0 #000; }
+#touch.portrait .b[data-a="fire"] { right: 4vw !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 5vh) !important; width: 19vmin !important; height: 19vmin !important; }
+#touch.portrait .b[data-a="jump"] { right: 27vw !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 4vh) !important; width: 14vmin !important; height: 14vmin !important; }
+#touch.portrait .b[data-a="parry"] { right: 5vw !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 20vh) !important; width: 13vmin !important; height: 13vmin !important; }
+#touch.portrait .b[data-a="dash"] { right: 25vw !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 17vh) !important; width: 12vmin !important; height: 12vmin !important; }
+#touch.portrait .b[data-a="crouch"] { right: 43vw !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 4vh) !important; width: 12vmin !important; height: 12vmin !important; }
+#touch.portrait .b[data-a="use"] { right: 42vw !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 16vh) !important; width: 11vmin !important; height: 11vmin !important; }
+#touch.portrait .b[data-a="active"] { left: 4vw !important; right: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 24vh) !important; width: 11vmin !important; height: 11vmin !important; }
+#touch.portrait .b[data-a="power"] { left: 19vw !important; right: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 24vh) !important; width: 11vmin !important; height: 11vmin !important; }
+#touch.portrait .b[data-a="kit0"] { right: 6vw !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 31vh) !important; width: 11vmin !important; height: 11vmin !important; }
+#touch.portrait .b[data-a="kit1"] { right: 22vw !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 29vh) !important; width: 11vmin !important; height: 11vmin !important; }
+#touch.portrait .b[data-a="kit2"] { right: 38vw !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 28vh) !important; width: 11vmin !important; height: 11vmin !important; }
 `;
 
 export class TouchControls {
@@ -64,36 +80,47 @@ export class TouchControls {
     this.stickEl = document.createElement('div'); this.stickEl.className = 'stick';
     this.knob = document.createElement('div'); this.knob.className = 'knob'; this.stickEl.appendChild(this.knob);
     root.appendChild(this.stickEl);
-    this.tip = document.createElement('div'); this.tip.className = 'tip'; this.tip.textContent = 'TURN YOUR PHONE SIDEWAYS'; root.appendChild(this.tip);
+    this.tip = document.createElement('div'); this.tip.className = 'tip'; this.tip.textContent = ''; root.appendChild(this.tip);
+    this.topbar = document.createElement('div'); this.topbar.className = 'topbar'; root.appendChild(this.topbar);
+    this.drawer = document.createElement('div'); this.drawer.className = 'drawer'; root.appendChild(this.drawer);
+    this.drawerOpen = false;
     this.btn = {};
-    // [action, label, right, bottom, size(vmin), group, square]
+    // [action, label, right, bottom, size(vmin), group, square, host]
     const B = [
-      ['fire', 'FIRE', 3, 6, 21, 'play'], ['jump', 'JUMP', 26, 4, 15, 'play'], ['parry', 'PARRY', 6, 31, 13, 'play'],
-      ['crouch', 'SLIDE', 43, 4, 12, 'play'], ['dash', 'DASH', 24, 23, 12, 'play'],
-      ['kit0', '', 21, 40, 11, 'play'], ['kit1', '', 34, 36, 11, 'play'], ['kit2', '', 41, 20, 11, 'play'],
-      ['use', 'USE', 50, 18, 10, 'play'], ['active', 'RELIC', 56, 4, 10, 'play'], ['power', 'POW', 62, 18, 10, 'play'], // POW: your POWER (wishbatch2.js)
-      ['pause', 'II', 2, 'top:2', 9, 'any', true], ['bag', 'BAG', 13, 'top:2', 9, 'play', true], ['ping', 'PING', 24, 'top:2', 9, 'play', true],
-      ['w', 'W', 35, 'top:2', 9, 'play', true], ['build', 'BUILD', 46, 'top:2', 9, 'play', true], ['flip', 'FLIP', 57, 'top:2', 9, 'play', true], ['swap', 'SWAP', 68, 'top:2', 9, 'play', true], ['med', 'MED', 79, 'top:2', 9, 'play', true], ['saber', 'SABR', 90, 'top:2', 9, 'play', true], ['wish', 'WISH', 101, 'top:2', 9, 'play', true],
+      ['fire', 'FIRE', 3, 6, 20, 'play'], ['jump', 'JUMP', 25, 4, 14, 'play'], ['parry', 'PARRY', 6, 30, 13, 'play'],
+      ['crouch', 'SLIDE', 41, 4, 12, 'play'], ['dash', 'DASH', 23, 22, 12, 'play'],
+      ['kit0', '', 20, 38, 11, 'play'], ['kit1', '', 33, 35, 11, 'play'], ['kit2', '', 40, 19, 11, 'play'],
+      ['use', 'USE', 49, 18, 10, 'play'], ['active', 'RELIC', 55, 4, 10, 'play'], ['power', 'POW', 61, 18, 10, 'play'], // POW: your POWER (wishbatch2.js)
+      // top toolbar (wraps cleanly inside any viewport width)
+      ['wish', 'WISH', 0, 0, 9, 'play', true, 'top'], ['swap', 'SWAP', 0, 0, 9, 'play', true, 'top'], ['more', 'MORE', 0, 0, 9, 'play', true, 'top'], ['pause', 'II', 0, 0, 9, 'any', true, 'top'],
+      // secondary actions inside MORE drawer (never overflow narrow screens)
+      ['bag', 'BAG', 0, 0, 9, 'play', true, 'drawer'], ['ping', 'PING', 0, 0, 9, 'play', true, 'drawer'],
+      ['w', 'W', 0, 0, 9, 'play', true, 'drawer'], ['build', 'BUILD', 0, 0, 9, 'play', true, 'drawer'],
+      ['flip', 'FLIP', 0, 0, 9, 'play', true, 'drawer'], ['med', 'MED', 0, 0, 9, 'play', true, 'drawer'],
+      ['saber', 'SABR', 0, 0, 9, 'play', true, 'drawer'],
       ['qte', 'TAP!', 'center', 'center', 22, 'qte'],
       ['up', '▲', 16, 30, 12, 'pad', true], ['down', '▼', 16, 4, 12, 'pad', true], ['left', '◀', 29, 17, 12, 'pad', true], ['right', '▶', 3, 17, 12, 'pad', true],
       ['ok', 'OK', 'left:4', 18, 15, 'pad'], ['back', 'BACK', 'left:22', 6, 11, 'pad'], ['tab', 'TAB', 'left:22', 26, 10, 'casino', true],
       ['specL', '◀', 'left:4', 40, 13, 'dead', true], ['specR', '▶', 4, 40, 13, 'dead', true],
     ];
-    for (const [a, label, right, bottom, size, group, sq] of B) {
+    for (const [a, label, right, bottom, size, group, sq, host] of B) {
       const el = document.createElement('div');
       el.className = `b${sq ? ' sq' : ''}`; el.dataset.a = a; el.dataset.group = group; el.textContent = label;
-      el.style.width = el.style.height = `${size}vmin`;
-      if (right === 'center') { el.style.left = `calc(50% - ${size / 2}vmin)`; el.style.top = `calc(55% - ${size / 2}vmin)`; }
-      else {
-        if (String(right).startsWith('left:')) el.style.left = `${right.slice(5)}vmin`; else el.style.right = `${right}vmin`;
-        if (String(bottom).startsWith('top:')) el.style.top = `${bottom.slice(4)}vmin`; else el.style.bottom = `${bottom}vmin`;
+      if (!host) {
+        el.style.width = el.style.height = `${size}vmin`;
+        if (right === 'center') { el.style.left = `calc(50% - ${size / 2}vmin)`; el.style.top = `calc(55% - ${size / 2}vmin)`; }
+        else {
+          if (String(right).startsWith('left:')) el.style.left = `calc(env(safe-area-inset-left, 0px) + ${right.slice(5)}vmin)`; else el.style.right = `calc(env(safe-area-inset-right, 0px) + ${right}vmin)`;
+          if (String(bottom).startsWith('top:')) el.style.top = `calc(env(safe-area-inset-top, 0px) + ${bottom.slice(4)}vmin)`; else el.style.bottom = `calc(env(safe-area-inset-bottom, 0px) + ${bottom}vmin)`;
+        }
       }
-      if (a === 'fire') el.style.fontSize = '4vmin';
-      root.appendChild(el); this.btn[a] = el;
+      if (a === 'fire') el.style.fontSize = 'clamp(12px, 3.6vmin, 20px)';
+      (host === 'top' ? this.topbar : host === 'drawer' ? this.drawer : root).appendChild(el);
+      this.btn[a] = el;
     }
     this.offers = [0, 1, 2].map((i) => {
       const el = document.createElement('div'); el.className = 'b sq offer'; el.dataset.a = `pick${i}`; el.dataset.group = 'offer';
-      el.style.left = `${4 + i * 32}vw`; root.appendChild(el); return el;
+      el.style.left = `${3 + i * 32}vw`; root.appendChild(el); return el;
     });
     const opt = { passive: false };
     root.addEventListener('touchstart', (e) => this.onStart(e), opt);
@@ -155,7 +182,9 @@ export class TouchControls {
       el.style.display = u ? 'flex' : 'none';
       if (u && el.dataset.u !== u) { el.dataset.u = u; el.textContent = `${i + 1}. ${UPGRADES[u].name}\n${UPGRADES[u].desc}`; el.style.whiteSpace = 'pre-wrap'; }
     });
-    this.tip.style.display = window.innerHeight > window.innerWidth * 1.1 ? 'block' : 'none';
+    this.root.classList.toggle('portrait', window.innerHeight > window.innerWidth * 1.05);
+    this.tip.style.display = 'none';
+    if (this.drawer) this.drawer.classList.toggle('open', this.drawerOpen && mode === 'play');
   }
 
   // the left stick as analog move input (null when no thumb is on it)
@@ -265,8 +294,9 @@ export class TouchControls {
       case 'ping': g.doPing(); break;
       case 'bag': g.casino.openInventory(0); break;
       case 'w': g.quickChat('W'); break;
-      case 'wish': g.openWishes(); break;
-      case 'pause': g.touchPause(); break;
+      case 'wish': this.drawerOpen = false; g.openWishes(); break;
+      case 'more': this.drawerOpen = !this.drawerOpen; if (this.drawer) this.drawer.classList.toggle('open', this.drawerOpen); break;
+      case 'pause': this.drawerOpen = false; g.touchPause(); break;
       case 'qte': if (g.qte.active) g.qte.key(g.qte.active.code); break;
       case 'specL': g.specCycle(-1); break;
       case 'specR': g.specCycle(1); break;

@@ -218,6 +218,19 @@ const postFrag = /* glsl */ `
   }
 `;
 
+export function computeRetroDims(w, h, baseLowH = 240, minW = 260, minH = 220) {
+  const sw = Math.max(1, Number(w) || 1);
+  const sh = Math.max(1, Number(h) || 1);
+  const aspect = sw / sh;
+  let lh = Math.max(minH, Math.round(Number(baseLowH) || 240));
+  let lw = Math.max(4, Math.round(lh * aspect));
+  if (lw < minW) {
+    lw = minW;
+    lh = Math.min(720, Math.max(minH, Math.round(lw / aspect)));
+  }
+  return { lw, lh, aspect };
+}
+
 export class RetroRenderer {
   constructor(canvas) {
     this.canvas = canvas;
@@ -259,6 +272,8 @@ export class RetroRenderer {
     this.postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.resize();
     window.addEventListener('resize', () => this.resize());
+    window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 80));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => this.resize());
   }
 
   makeUiTexture() {
@@ -274,12 +289,13 @@ export class RetroRenderer {
   resize() {
     if (this.renderer.xr && this.renderer.xr.isPresenting) { this.resizeLater = true; return; } // the headset owns the size; redo it when VR ends
     this.resizeLater = false;
-    const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    const w = Math.max(1, Math.round((vv && vv.width) || window.innerWidth));
+    const h = Math.max(1, Math.round((vv && vv.height) || window.innerHeight));
     this.renderer.setSize(w, h, false);
     this.canvas.style.width = '100%'; this.canvas.style.height = '100%';
-    const lh = this.lowHeight;
-    const lw = Math.max(4, Math.round(lh * (w / h)));
-    this.width = lw; this.height = lh; this.aspect = w / h;
+    const { lw, lh, aspect } = computeRetroDims(w, h, this.lowHeight);
+    this.width = lw; this.height = lh; this.aspect = aspect;
     if (this.rt) this.rt.dispose();
     this.rt = new THREE.WebGLRenderTarget(lw, lh, {
       minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, generateMipmaps: false,
