@@ -94,6 +94,29 @@ function loadMeta() {
   try { return { ...def, ...JSON.parse(localStorage.getItem('crypthop.meta') || '{}') }; } catch (e) { return def; }
 }
 
+let rawPointerLockUnsupported = false;
+
+function requestRawPointerLock(canvas) {
+  if (rawPointerLockUnsupported) return canvas.requestPointerLock();
+  let res;
+  try {
+    res = canvas.requestPointerLock({ unadjustedMovement: true });
+  } catch {
+    rawPointerLockUnsupported = true;
+    return canvas.requestPointerLock();
+  }
+  if (res && typeof res.catch === 'function') {
+    return res.catch((err) => {
+      if (err && err.name === 'NotSupportedError') {
+        rawPointerLockUnsupported = true;
+        return canvas.requestPointerLock();
+      }
+      throw err;
+    });
+  }
+  return res;
+}
+
 export class Game {
   constructor(canvas, WD) {
     this.WD = WD; // Wavedash SDK or null
@@ -400,7 +423,7 @@ export class Game {
       return;
     }
     try {
-      const p = this.canvas.requestPointerLock();
+      const p = requestRawPointerLock(this.canvas);
       if (p && p.catch) p.catch(() => { /* user must click again */ });
     } catch (e) { /* ignore */ }
   }
