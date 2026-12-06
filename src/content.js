@@ -26,7 +26,9 @@ export const NEW_ENEMY_TYPES = ['stomper', 'marauder', 'cruiser', 'nyaslop', 'se
   // wishes, batch 18 (wishbatch18.js): Bob's brother. He is evil. He throws his coffee
   'evilbob',
   // wishes, batch 23 (wishbatch23.js): a gummy snack monster and a porcelain singing bowl enemy
-  'snackster', 'flushfiend'];
+  'snackster', 'flushfiend',
+  // wishes, batch 25 (wishbatch25.js): zombie mutated farm animals for the Blighted Barnyard floor
+  'zomcow', 'mutcluck', 'sludgehog'];
 export const NEW_ENEMY_NAMES = ['STOMPER', 'MARAUDER', 'CRUISER', 'NYASLOP, THE GREMLIN CAT', 'THE SEAMSTRESS', 'THE APIARIST', 'COMBSTACK', 'LAMPMOTHER', 'THE TARANTULA TYRANT', 'SWARMHEART', 'THE EVIL HORSE', 'A PERSON',
   'MOTHMAN', 'PLAGUEBRINGERS', 'CONSTRUCTION', 'ANTLION', 'HONEYPOT ANT', 'FROSTBOOM', 'RANDOMLING PERSONIFIER', 'THE WANDERER', 'NECRO-TICK', 'HIVEMIND',
   'DERPY THE FRUIT FLY', 'QUEEN BEEHEMOTH', 'TEDDY RUCKUS, THE PARTY BEAR', 'UNIT ZERO', 'SIR ECLIPSE, THE MOONLESS KNIGHT', 'SWORD CHICKEN', 'OGLER, THE BEAM WARDEN',
@@ -34,7 +36,8 @@ export const NEW_ENEMY_NAMES = ['STOMPER', 'MARAUDER', 'CRUISER', 'NYASLOP, THE 
   'THE SABREMATON',
   'THE STICKMAN',
   "LIL' DEPUTY GRUB", 'THE RELENTLESS', 'THE WITHERED KING', 'THE BLASTHEAD', 'THE ONE IN TEN THOUSAND', 'EVIL BOB',
-  'GUMMY GOLEM', 'THE FLUSH FIEND'];
+  'GUMMY GOLEM', 'THE FLUSH FIEND',
+  'ZOM-COW', 'MUTANT CLUCKER', 'SLUDGE HOG'];
 export const NEW_ENEMIES = {
   // RANDOMLINGS: they only live in the real rooms (an office, a kitchen...) that replace hive rooms after floor 6
   stomper: { // heavy: every step shakes the ground, its attack is a shockwave you have to jump
@@ -117,14 +120,18 @@ export const NEW_ENEMIES = {
   // wishes, batch 23 (wishbatch23.js): a bouncy snack monster and a singing porcelain bowl
   snackster: { hp: 95, speed: 4.3, radius: 0.55, melee: { range: 2.1, dmg: 14, windup: 0.4, cooldown: 1.1 }, ranged: { dmg: 8, speed: 14, cooldown: 2.4, range: 20 }, hit: [[1.0, 0.58, 1], [1.75, 0.35, 2]], height: 2.1 },
   flushfiend: { hp: 115, speed: 4.5, radius: 0.52, melee: { range: 2.0, dmg: 15, windup: 0.42, cooldown: 1.15 }, ranged: { dmg: 10, speed: 15, cooldown: 2.1, range: 22 }, hit: [[0.85, 0.54, 1], [1.65, 0.34, 2]], height: 2.05 },
+  // wishes, batch 25 (wishbatch25.js): zombie mutated farm animals for the Blighted Barnyard floor
+  zomcow: { hp: 155, speed: 3.6, radius: 0.72, melee: { range: 2.3, dmg: 20, windup: 0.5, cooldown: 1.3 }, hit: [[1.05, 0.75, 1], [1.65, 0.42, 2]], height: 2.2 },
+  mutcluck: { hp: 65, speed: 6.4, radius: 0.42, melee: { range: 1.6, dmg: 12, windup: 0.25, cooldown: 0.75 }, hit: [[0.65, 0.45, 1], [1.15, 0.28, 2]], height: 1.4 },
+  sludgehog: { hp: 125, speed: 3.9, radius: 0.62, melee: { range: 2.0, dmg: 16, windup: 0.45, cooldown: 1.2 }, ranged: { dmg: 11, speed: 14, cooldown: 2.0, range: 22 }, hit: [[0.85, 0.65, 1], [1.35, 0.36, 2]], height: 1.75 },
   longodds: { hp: 260, speed: 4.8, radius: 0.5, melee: { range: 1.9, dmg: 9999, windup: 0.75, cooldown: 1.5 }, hit: [[1.1, 0.55, 1], [1.95, 0.42, 2]], height: 2.4 },
   relentless: { hp: 1, speed: 4.6, radius: 0.6, melee: { range: 2.2, dmg: 34, windup: 0.5, cooldown: 1.3 }, unkillable: true, hit: [[1.1, 0.65, 1], [2.05, 0.35, 1]], height: 2.5 },
   noctress: { hp: 1600, speed: 4.0, radius: 1.4, hover: 0.4, boss: true, pattern: ['spread', 'summon:moth:3', 'rain', 'ring', 'spiral'], hit: [[3.0, 1.4, 1], [3.2, 0.55, 2]], height: 4.2 },
 };
 export const NEW_SCORE = { stomper: 120, marauder: 80, cruiser: 140, nyaslop: 600, seamstress: 600, apiarist: 550, combstack: 650, lampmother: 550, tyrant: 650, swarmheart: 700, evilhorse: 300, civilian: 5,
   mothman: 90, plaguebringer: 0, construction: 220, antlion: 70, honeypot: 80, frostboom: 400, personifier: 260, wanderer: 600, necrotick: 15, hivemind: 160, derpy: 9, beehemoth: 700, partybear: 650, unitzero: 750, eclipse: 900, chicken: 20, ogler: 1200,
-  shifter: 140, thumper: 160, flicker: 110, hypebee: 45, noctress: 1300, sabrematon: 300, stickman: 60, deputy: 35, relentless: 0, withered: 220, blasthead: 70, longodds: 1000, evilbob: 120, snackster: 75, flushfiend: 85 };
-export const NEW_HONEY = [16, 12, 18, 150, 150, 150, 160, 150, 160, 170, 60, 3, 14, 0, 30, 12, 40, 60, 40, 120, 3, 30, 2, 160, 180, 170, 220, 8, 300, 22, 24, 18, 8, 320, 40, 10, 6, 0, 70, 9, 1000, 25, 16, 18];
+  shifter: 140, thumper: 160, flicker: 110, hypebee: 45, noctress: 1300, sabrematon: 300, stickman: 60, deputy: 35, relentless: 0, withered: 220, blasthead: 70, longodds: 1000, evilbob: 120, snackster: 75, flushfiend: 85, zomcow: 95, mutcluck: 55, sludgehog: 90 };
+export const NEW_HONEY = [16, 12, 18, 150, 150, 150, 160, 150, 160, 170, 60, 3, 14, 0, 30, 12, 40, 60, 40, 120, 3, 30, 2, 160, 180, 170, 220, 8, 300, 22, 24, 18, 8, 320, 40, 10, 6, 0, 70, 9, 1000, 25, 16, 18, 22, 14, 20];
 export const RANDOMLINGS = ['stomper', 'marauder', 'cruiser'];
 
 // ---------- bosses ----------
@@ -255,6 +262,9 @@ export const LORE = {
   evilbob: 'BOB HAS A BROTHER. NOBODY ASKED BOB ABOUT IT, SO BOB NEVER SAID. EVIL BOB WEARS THE SAME SHIRT IN BLACK, THE SAME TIE IN RED, AND A SMALL BEARD HE THINKS MAKES HIM LOOK DANGEROUS. HE DRINKS HIS COFFEE BLACK AND FULLY CAFFEINATED, AND WHEN HE SEES YOU HE THROWS IT. HE HAS NEVER FORGIVEN BOB FOR BEING WISHED FOR FIRST. BOB SENDS HIM A CARD EVERY YEAR. IT COMES BACK SCORCHED.',
   snackster: 'BUILT ENTIRELY OUT OF GUMMY BEARS, WAFER CRUSTS, FROSTING COLLARS, AND TOO MANY SPRINKLES. IT BOUNCES THROUGH SNACKLAND FLOORS LIKE A SUGAR RUSH WITH GRUDGES. DO NOT TRY TO BITE IT BEFORE IT STOPS MOVING. CLEAR A SNACKLAND FLOOR AND THE QUEEN HANDS OVER THE CHOCO HAT.',
   flushfiend: 'A PORCELAIN BOWL WITH A CHROME FLUSH LEVER AND A SUNGLASS-WEARING BEE HEAD POPPING OUT OF THE SWIRLING WATER. IT SCOOTS DOWN HIVE HALLWAYS SINGING AT FULL VOLUME AND LOBS WATER-FLUSH BLOBS AT ANYONE WHO INTERRUPTS THE CONCERT. SHOOT IT AND WATCH THE BUBBLES.',
+  zomcow: 'A LUMBERING BLIGHTED DAIRY COW FROM THE MUTATED BARNYARD WITH EXPOSED RIBS, CROOKED HORNS, AND GLOWING LIME EYES. IT BELLOWS A HOLLOW MOO AND CHARGES STRAIGHT THROUGH THE STRAW.',
+  mutcluck: 'A THREE-EYED UNDEAD ROOSTER WITH TATTERED GREEN FEATHERS AND TOO MUCH ENERGY. IT SPRINTS IN FRANTIC ZIGZAGS AND PECKS BEFORE YOU CAN BLINK.',
+  sludgehog: 'A HULKING TOXIC BARNYARD BOAR COVERED IN GLOWING SLUDGE BLISTERS. IT LOBS MUTAGEN SLOP ACROSS THE PASTURE AND POPS IN A LIME CLOUD WHEN PUT DOWN.',
   longodds: 'FOR EVERY TEN THOUSAND THINGS THAT CRAWL OUT OF THE COMB, ONE OF THEM IS THIS. A THIN GENTLEMAN IN A GOLD SUIT WITH A DIE FOR A HEAD. EVERY FACE OF THE DIE IS A ONE. IT DOES NOT RUN. IT DOES NOT SHOUT. IT WALKS UP AND TAPS YOU ONCE, AND THAT IS THE END OF YOUR RUN. YOU CAN PARRY THE TAP. YOU CAN SHOOT IT FIRST. MOST BEES NEVER MEET IT. YOU MIGHT. WHAT ARE THE ODDS.',
   blasthead: 'A HEAD. JUST A HEAD. NOBODY HAS FOUND THE REST OF IT AND IT DOES NOT SEEM TO MISS IT. IT FLOATS, IT GRINS, AND THE FUSE ON TOP IS ALWAYS LIT. IT FLIES STRAIGHT AT YOU AND GOES OFF. SHOOT IT FIRST AND IT GOES OFF WHERE IT IS, WHICH IS VERY BAD NEWS FOR WHOEVER IS STANDING NEXT TO IT.',
   withered: 'ONCE HE RULED A HIVE OF TEN THOUSAND. NOW HE RULES A HUSK. HE HAS BEEN DRYING OUT IN THE DEEP COMB FOR LONGER THAN ANYONE CAN COUNT, AND HE STILL WANDERS UP NOW AND THEN TO SEE WHO IS IN CHARGE. HE SPITS THE DUST OF HIS OLD KINGDOM. HE IS SLOW. HE IS VERY HARD TO KILL. HIS CROWN STILL FITS. MOSTLY.',

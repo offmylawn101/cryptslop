@@ -96,6 +96,9 @@ export function hasOtherLoungeInteractable(g) {
   if (g.w23Tank && on('abrams') && Math.hypot(g.w23Tank.x - p.x, g.w23Tank.z - p.z) < 3.4) return true;
   if (g.w23GunStand && on('agun') && Math.hypot(g.w23GunStand.x - p.x, g.w23GunStand.z - p.z) < 2.4) return true;
   if (g.w23CheeseWheel && on('cheese') && Math.hypot(g.w23CheeseWheel.x - p.x, g.w23CheeseWheel.z - p.z) < 2.7) return true;
+  if (g.w25BackfireStand && on('backfire') && Math.hypot(g.w25BackfireStand.x - p.x, g.w25BackfireStand.z - p.z) < 2.5) return true;
+  if (g.w25HexStand && on('hexblade') && Math.hypot(g.w25HexStand.x - p.x, g.w25HexStand.z - p.z) < 2.6) return true;
+  if (g.w25FarmSign && on('barnyard') && Math.hypot(g.w25FarmSign.x - p.x, g.w25FarmSign.z - p.z) < 2.6) return true;
   return false;
 }
 
