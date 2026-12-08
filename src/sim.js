@@ -23,6 +23,7 @@ import { installWishBatch23 } from './wishbatch23.js';
 import { installWishBatch25 } from './wishbatch25.js';
 import { installWishBatch26 } from './wishbatch26.js';
 import { installWishBatch27 } from './wishbatch27.js';
+import { installWishBatch28 } from './wishbatch28.js';
 import { generateFloor, bfs, lineOfSight, openVault, propUnder, inLounge, isPit, T, W, H, WALL, PAD } from './mapgen.js';
 import {
   ENEMIES, ENEMY_TYPES, SCORE, countUp, maxHpFor, modSum, TIERS, AFFIX_IDS, SLAMMERS, FINGLER_CHANCE, COLLAB_FINGLER_CHANCE, isCollabWeek, REVIVE,
@@ -1668,3 +1669,4 @@ installWishBatch23(Sim); // the twenty-third batch: SNACKLAND, CHEESE, M1A2 ABRA
 installWishBatch25(Sim); // the twenty-fifth batch: BACKFIRE BAZOOKA, INFERNAL HEXBLADE, BLIGHTED BARNYARD FLOOR, INFINITE HIVE DOMAIN (wishbatch25.js)
 installWishBatch26(Sim); // the twenty-sixth batch: QTE & MINIGAME IMMUNITY (wishbatch26.js)
 installWishBatch27(Sim); // the twenty-seventh batch: THE GRAY DOOR (wishbatch27.js)
+installWishBatch28(Sim); // the twenty-eighth batch: SUPER MEGA OMEGA MARROW-LORD (wishbatch28.js)

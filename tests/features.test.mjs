@@ -735,7 +735,8 @@ console.log(`  horses ${horses}/400, vaults ${vaultCount} (nests ${nests}, seals
     .concat([...readFileSync(new URL('../src/wishbatch17.js', import.meta.url), 'utf8').matchAll(/\['(\w+)', make\w+\]/g)].map((m) => m[1])) // batch 17's one in ten thousand
     .concat([...readFileSync(new URL('../src/wishbatch18.js', import.meta.url), 'utf8').matchAll(/\['(\w+)', make\w+\]/g)].map((m) => m[1])) // batch 18's evil bob
     .concat([...readFileSync(new URL('../src/wishbatch23.js', import.meta.url), 'utf8').matchAll(/\['(\w+)', make\w+\]/g)].map((m) => m[1])) // batch 23's gummy golem and flush fiend
-    .concat([...readFileSync(new URL('../src/wishbatch25.js', import.meta.url), 'utf8').matchAll(/\['(\w+)', make\w+\]/g)].map((m) => m[1])); // batch 25's zombie mutated farm animals
+    .concat([...readFileSync(new URL('../src/wishbatch25.js', import.meta.url), 'utf8').matchAll(/\['(\w+)', make\w+\]/g)].map((m) => m[1])) // batch 25's zombie mutated farm animals
+    .concat([...readFileSync(new URL('../src/wishbatch28.js', import.meta.url), 'utf8').matchAll(/\['(\w+)', make\w+\]/g)].map((m) => m[1])); // batch 28's Super Mega Omega Marrow-Lord
   ok(ENEMY_TYPES.length >= 37 && ENEMY_NAMES.length === ENEMY_TYPES.length && HONEY_FOR_KILL.length === ENEMY_TYPES.length && ENEMY_BUILDERS.length === ENEMY_TYPES.length, `every enemy type has a name, honey value and model (${ENEMY_TYPES.length}/${ENEMY_NAMES.length}/${HONEY_FOR_KILL.length}/${ENEMY_BUILDERS.length})`);
   for (const t of ENEMY_TYPES) ok(EN[t] && EN[t].hit && (EN[t].hit.length || EN[t].unkillable) && (SC[t] > 0 || EN[t].unkillable), `${t} has stats, hit spheres and a score (the unkillable swarm has neither)`);
   ok(champName(7) === champName(7) && champName(7) !== champName(8), 'champion names are deterministic and varied');

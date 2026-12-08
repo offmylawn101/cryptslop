@@ -42,6 +42,7 @@ import { installWishBatch24Client } from './wishbatch24.js';
 import { installWishBatch25Client } from './wishbatch25.js';
 import { installWishBatch26Client } from './wishbatch26.js';
 import { installWishBatch27Client } from './wishbatch27.js';
+import { installWishBatch28Client } from './wishbatch28.js';
 import { installPerks } from './perks.js';
 import { installQuests } from './quests.js';
 import { installParryFx } from './parryfx.js';
@@ -3018,6 +3019,7 @@ installWishBatch24Client(Game, UI); // the twenty-fourth batch: PET & CUDDLE MIL
 installWishBatch25Client(Game, UI); // the twenty-fifth batch: BACKFIRE BAZOOKA, INFERNAL HEXBLADE, BLIGHTED BARNYARD FLOOR, INFINITE HIVE DOMAIN (wishbatch25.js)
 installWishBatch26Client(Game, UI); // the twenty-sixth batch: QTE & MINIGAME IMMUNITY (wishbatch26.js)
 installWishBatch27Client(Game, UI); // the twenty-seventh batch: THE GRAY DOOR (wishbatch27.js)
+installWishBatch28Client(Game, UI); // the twenty-eighth batch: SUPER MEGA OMEGA MARROW-LORD (wishbatch28.js)
 installShapeFx(Game); // explosions are spheres, slams are rings on the ground: no particles (shapefx.js)
 installWishes(Game, UI); // the PETITION BEE: players wish for what chat builds next (wishes.js)
 installSaber(Game); // the LIGHT SABER (saber.js)

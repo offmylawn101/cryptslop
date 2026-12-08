@@ -28,7 +28,9 @@ export const NEW_ENEMY_TYPES = ['stomper', 'marauder', 'cruiser', 'nyaslop', 'se
   // wishes, batch 23 (wishbatch23.js): a gummy snack monster and a porcelain singing bowl enemy
   'snackster', 'flushfiend',
   // wishes, batch 25 (wishbatch25.js): zombie mutated farm animals for the Blighted Barnyard floor
-  'zomcow', 'mutcluck', 'sludgehog'];
+  'zomcow', 'mutcluck', 'sludgehog',
+  // wishes, batch 28 (wishbatch28.js): 4-phase skeletal-hive mega boss
+  'marrowlord'];
 export const NEW_ENEMY_NAMES = ['STOMPER', 'MARAUDER', 'CRUISER', 'NYASLOP, THE GREMLIN CAT', 'THE SEAMSTRESS', 'THE APIARIST', 'COMBSTACK', 'LAMPMOTHER', 'THE TARANTULA TYRANT', 'SWARMHEART', 'THE EVIL HORSE', 'A PERSON',
   'MOTHMAN', 'PLAGUEBRINGERS', 'CONSTRUCTION', 'ANTLION', 'HONEYPOT ANT', 'FROSTBOOM', 'RANDOMLING PERSONIFIER', 'THE WANDERER', 'NECRO-TICK', 'HIVEMIND',
   'DERPY THE FRUIT FLY', 'QUEEN BEEHEMOTH', 'TEDDY RUCKUS, THE PARTY BEAR', 'UNIT ZERO', 'SIR ECLIPSE, THE MOONLESS KNIGHT', 'SWORD CHICKEN', 'OGLER, THE BEAM WARDEN',
@@ -37,7 +39,8 @@ export const NEW_ENEMY_NAMES = ['STOMPER', 'MARAUDER', 'CRUISER', 'NYASLOP, THE 
   'THE STICKMAN',
   "LIL' DEPUTY GRUB", 'THE RELENTLESS', 'THE WITHERED KING', 'THE BLASTHEAD', 'THE ONE IN TEN THOUSAND', 'EVIL BOB',
   'GUMMY GOLEM', 'THE FLUSH FIEND',
-  'ZOM-COW', 'MUTANT CLUCKER', 'SLUDGE HOG'];
+  'ZOM-COW', 'MUTANT CLUCKER', 'SLUDGE HOG',
+  'SUPER MEGA OMEGA MARROW-LORD'];
 export const NEW_ENEMIES = {
   // RANDOMLINGS: they only live in the real rooms (an office, a kitchen...) that replace hive rooms after floor 6
   stomper: { // heavy: every step shakes the ground, its attack is a shockwave you have to jump
@@ -127,16 +130,18 @@ export const NEW_ENEMIES = {
   longodds: { hp: 260, speed: 4.8, radius: 0.5, melee: { range: 1.9, dmg: 9999, windup: 0.75, cooldown: 1.5 }, hit: [[1.1, 0.55, 1], [1.95, 0.42, 2]], height: 2.4 },
   relentless: { hp: 1, speed: 4.6, radius: 0.6, melee: { range: 2.2, dmg: 34, windup: 0.5, cooldown: 1.3 }, unkillable: true, hit: [[1.1, 0.65, 1], [2.05, 0.35, 1]], height: 2.5 },
   noctress: { hp: 1600, speed: 4.0, radius: 1.4, hover: 0.4, boss: true, pattern: ['spread', 'summon:moth:3', 'rain', 'ring', 'spiral'], hit: [[3.0, 1.4, 1], [3.2, 0.55, 2]], height: 4.2 },
+  // wishes, batch 28 (wishbatch28.js): 4-phase super mega omega skeletal hive overlord
+  marrowlord: { hp: 2600, speed: 5.4, radius: 1.1, hover: 0.4, melee: { range: 2.8, dmg: 24, windup: 0.42, cooldown: 1.0 }, boss: true, pattern: ['bonewall', 'marrowbeam', 'marrowblink', 'gravslam', 'bonewall'], hit: [[1.6, 1.05, 1], [2.95, 0.55, 2]], height: 3.6 },
 };
 export const NEW_SCORE = { stomper: 120, marauder: 80, cruiser: 140, nyaslop: 600, seamstress: 600, apiarist: 550, combstack: 650, lampmother: 550, tyrant: 650, swarmheart: 700, evilhorse: 300, civilian: 5,
   mothman: 90, plaguebringer: 0, construction: 220, antlion: 70, honeypot: 80, frostboom: 400, personifier: 260, wanderer: 600, necrotick: 15, hivemind: 160, derpy: 9, beehemoth: 700, partybear: 650, unitzero: 750, eclipse: 900, chicken: 20, ogler: 1200,
-  shifter: 140, thumper: 160, flicker: 110, hypebee: 45, noctress: 1300, sabrematon: 300, stickman: 60, deputy: 35, relentless: 0, withered: 220, blasthead: 70, longodds: 1000, evilbob: 120, snackster: 75, flushfiend: 85, zomcow: 95, mutcluck: 55, sludgehog: 90 };
-export const NEW_HONEY = [16, 12, 18, 150, 150, 150, 160, 150, 160, 170, 60, 3, 14, 0, 30, 12, 40, 60, 40, 120, 3, 30, 2, 160, 180, 170, 220, 8, 300, 22, 24, 18, 8, 320, 40, 10, 6, 0, 70, 9, 1000, 25, 16, 18, 22, 14, 20];
+  shifter: 140, thumper: 160, flicker: 110, hypebee: 45, noctress: 1300, sabrematon: 300, stickman: 60, deputy: 35, relentless: 0, withered: 220, blasthead: 70, longodds: 1000, evilbob: 120, snackster: 75, flushfiend: 85, zomcow: 95, mutcluck: 55, sludgehog: 90, marrowlord: 1800 };
+export const NEW_HONEY = [16, 12, 18, 150, 150, 150, 160, 150, 160, 170, 60, 3, 14, 0, 30, 12, 40, 60, 40, 120, 3, 30, 2, 160, 180, 170, 220, 8, 300, 22, 24, 18, 8, 320, 40, 10, 6, 0, 70, 9, 1000, 25, 16, 18, 22, 14, 20, 420];
 export const RANDOMLINGS = ['stomper', 'marauder', 'cruiser'];
 
 // ---------- bosses ----------
 // one boss guards every hive. The order climbs in difficulty and loops.
-export const BOSS_ORDER = ['apiarist', 'combstack', 'warden', 'lampmother', 'seamstress', 'tyrant', 'nyaslop', 'idol', 'swarmheart', 'beehemoth', 'unitzero', 'eclipse']; // the last three were wishes (wishbatch2.js)
+export const BOSS_ORDER = ['apiarist', 'combstack', 'warden', 'lampmother', 'seamstress', 'tyrant', 'nyaslop', 'idol', 'swarmheart', 'beehemoth', 'unitzero', 'eclipse', 'marrowlord']; // the last four were wishes (wishbatch2.js, wishbatch28.js)
 export const bossFor = (floor) => BOSS_ORDER[(Math.max(1, floor) - 1) % BOSS_ORDER.length];
 // every 5th floor is a BOSS RUSH: five different bosses back to back, a GIGA upgrade at the end
 export const RUSH_EVERY = 5;

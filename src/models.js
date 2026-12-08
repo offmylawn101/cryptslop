@@ -790,6 +790,15 @@ export function addHat(head, hat, mats) {
       part(h, new THREE.BoxGeometry(0.016, 0.18, 0.016), [0.78, 0.78, 0.82], { pos: [-0.08, 0.36, 0.02], rot: [0, 0, 0.25], mats });
       part(h, new THREE.BoxGeometry(0.016, 0.18, 0.016), [0.78, 0.78, 0.82], { pos: [0.08, 0.36, 0.02], rot: [0, 0, -0.25], mats });
       break;
+    case 'marrow': // horned bone crown with blazing cyan orbital eye and prismatic omega halo (wish batch 28, andersonedwards2)
+      part(h, new THREE.CylinderGeometry(0.2, 0.22, 0.1, 8), [0.92, 0.9, 0.84], { emissive: [0.16, 0.16, 0.18], pos: [0, 0.08, 0], mats });
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2;
+        part(h, new THREE.ConeGeometry(0.045, 0.22, 5), [0.96, 0.95, 0.9], { emissive: [0.18, 0.22, 0.28], pos: [Math.sin(a) * 0.17, 0.22, Math.cos(a) * 0.17], rot: [Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25], mats });
+      }
+      part(h, new THREE.SphereGeometry(0.055, 8, 6), [0.2, 0.95, 1.0], { emissive: [0.25, 0.95, 1.0], pos: [0.07, 0.11, 0.19], mats });
+      part(h, new THREE.TorusGeometry(0.24, 0.022, 4, 12), [0.95, 0.25, 0.95], { emissive: [0.9, 0.2, 0.95], pos: [0, 0.32, 0], rot: [Math.PI / 2, 0, 0], mats });
+      break;
   }
   return h;
 }

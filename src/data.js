@@ -437,6 +437,7 @@ export const HATS = {
   verity: { name: 'THE VERITY', cost: 300 }, // wish batch 10 (Luxadactale): a tall violet hat with an eye that tells the truth
   choco: { name: 'CHOCO HAT', cost: 220 }, // wish batch 23 (Seiru): melted chocolate crown with wafer sticks and sprinkles (free when you clear Snackland)
   hollow: { name: 'HOLLOW MASK', cost: 250 }, // wish batch 27 (aeydanbartlett30): cracked porcelain monochrome mask (free behind The Gray Door)
+  marrow: { name: 'OMEGA SKULL CROWN', cost: 450 }, // wish batch 28 (andersonedwards2): floating cyan-and-magenta horned bone crown (free on beating Omega Marrow-Lord)
 };
 export const HAT_IDS = Object.keys(HATS);
 
