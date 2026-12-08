@@ -780,6 +780,16 @@ export function addHat(head, hat, mats) {
         part(h, new THREE.BoxGeometry(0.035, 0.07, 0.035), [0.24, 0.11, 0.04], { pos: [Math.cos(a + 0.3) * 0.19, 0.06, Math.sin(a + 0.3) * 0.19], mats });
       }
       break;
+    case 'hollow': // cracked porcelain monochrome mask with dark hollow eyes and wire antennae (wish batch 27, aeydanbartlett30)
+      part(h, new THREE.SphereGeometry(0.19, 10, 8), [0.92, 0.92, 0.95], { emissive: [0.32, 0.32, 0.36], pos: [0, 0.16, 0.04], scale: [0.95, 1.15, 0.8], mats });
+      part(h, new THREE.BoxGeometry(0.06, 0.08, 0.04), [0.04, 0.04, 0.05], { pos: [-0.065, 0.18, 0.17], mats });
+      part(h, new THREE.BoxGeometry(0.06, 0.08, 0.04), [0.04, 0.04, 0.05], { pos: [0.065, 0.18, 0.17], mats });
+      part(h, new THREE.BoxGeometry(0.016, 0.12, 0.03), [0.06, 0.06, 0.08], { pos: [-0.065, 0.27, 0.16], rot: [0, 0, 0.14], mats });
+      part(h, new THREE.BoxGeometry(0.016, 0.11, 0.03), [0.06, 0.06, 0.08], { pos: [0.065, 0.09, 0.16], rot: [0, 0, -0.18], mats });
+      part(h, new THREE.BoxGeometry(0.11, 0.02, 0.03), [0.04, 0.04, 0.05], { pos: [0, 0.09, 0.17], mats });
+      part(h, new THREE.BoxGeometry(0.016, 0.18, 0.016), [0.78, 0.78, 0.82], { pos: [-0.08, 0.36, 0.02], rot: [0, 0, 0.25], mats });
+      part(h, new THREE.BoxGeometry(0.016, 0.18, 0.016), [0.78, 0.78, 0.82], { pos: [0.08, 0.36, 0.02], rot: [0, 0, -0.25], mats });
+      break;
   }
   return h;
 }
