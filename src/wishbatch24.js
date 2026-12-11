@@ -99,6 +99,8 @@ export function hasOtherLoungeInteractable(g) {
   if (g.w25BackfireStand && on('backfire') && Math.hypot(g.w25BackfireStand.x - p.x, g.w25BackfireStand.z - p.z) < 2.5) return true;
   if (g.w25HexStand && on('hexblade') && Math.hypot(g.w25HexStand.x - p.x, g.w25HexStand.z - p.z) < 2.6) return true;
   if (g.w25FarmSign && on('barnyard') && Math.hypot(g.w25FarmSign.x - p.x, g.w25FarmSign.z - p.z) < 2.6) return true;
+  if (g.w29BowStand && on('bow') && Math.hypot(g.w29BowStand.x - p.x, g.w29BowStand.z - p.z) < 2.6) return true;
+  if (g.w30Crate && on('fedorapotato') && Math.hypot(g.w30Crate.x - p.x, g.w30Crate.z - p.z) < 2.7) return true;
   return false;
 }
 

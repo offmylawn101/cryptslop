@@ -25,6 +25,7 @@ import { installWishBatch26 } from './wishbatch26.js';
 import { installWishBatch27 } from './wishbatch27.js';
 import { installWishBatch28 } from './wishbatch28.js';
 import { installWishBatch29 } from './wishbatch29.js';
+import { installWishBatch30 } from './wishbatch30.js';
 import { generateFloor, bfs, lineOfSight, openVault, propUnder, inLounge, isPit, T, W, H, WALL, PAD } from './mapgen.js';
 import {
   ENEMIES, ENEMY_TYPES, SCORE, countUp, maxHpFor, modSum, TIERS, AFFIX_IDS, SLAMMERS, FINGLER_CHANCE, COLLAB_FINGLER_CHANCE, isCollabWeek, REVIVE,
@@ -1672,3 +1673,4 @@ installWishBatch26(Sim); // the twenty-sixth batch: QTE & MINIGAME IMMUNITY (wis
 installWishBatch27(Sim); // the twenty-seventh batch: THE GRAY DOOR (wishbatch27.js)
 installWishBatch28(Sim); // the twenty-eighth batch: SUPER MEGA OMEGA MARROW-LORD (wishbatch28.js)
 installWishBatch29(Sim); // the twenty-ninth batch: A BOW (wishbatch29.js)
+installWishBatch30(Sim); // the thirtieth batch: A POTATO WITH A FEDORA (wishbatch30.js)

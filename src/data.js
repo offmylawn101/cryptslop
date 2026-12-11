@@ -438,6 +438,7 @@ export const HATS = {
   choco: { name: 'CHOCO HAT', cost: 220 }, // wish batch 23 (Seiru): melted chocolate crown with wafer sticks and sprinkles (free when you clear Snackland)
   hollow: { name: 'HOLLOW MASK', cost: 250 }, // wish batch 27 (aeydanbartlett30): cracked porcelain monochrome mask (free behind The Gray Door)
   marrow: { name: 'OMEGA SKULL CROWN', cost: 450 }, // wish batch 28 (andersonedwards2): floating cyan-and-magenta horned bone crown (free on beating Omega Marrow-Lord)
+  fedorapotato: { name: 'FEDORA POTATO', cost: 200 }, // wish batch 30 (lincolnhatfield1): a dapper russet spud wearing a classic noir fedora (free when you tip hats in the lounge)
 };
 export const HAT_IDS = Object.keys(HATS);
 

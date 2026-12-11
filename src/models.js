@@ -799,6 +799,16 @@ export function addHat(head, hat, mats) {
       part(h, new THREE.SphereGeometry(0.055, 8, 6), [0.2, 0.95, 1.0], { emissive: [0.25, 0.95, 1.0], pos: [0.07, 0.11, 0.19], mats });
       part(h, new THREE.TorusGeometry(0.24, 0.022, 4, 12), [0.95, 0.25, 0.95], { emissive: [0.9, 0.2, 0.95], pos: [0, 0.32, 0], rot: [Math.PI / 2, 0, 0], mats });
       break;
+    case 'fedorapotato': // a dapper russet potato wearing a noir felt fedora (wish batch 30, lincolnhatfield1)
+      part(h, new THREE.DodecahedronGeometry(0.145, 1), [0.72, 0.52, 0.28], { emissive: [0.14, 0.09, 0.04], pos: [0, 0.13, 0], scale: [1.05, 0.85, 0.9], mats });
+      part(h, new THREE.BoxGeometry(0.055, 0.028, 0.025), [0.05, 0.05, 0.07], { pos: [-0.045, 0.14, 0.125], mats });
+      part(h, new THREE.BoxGeometry(0.055, 0.028, 0.025), [0.05, 0.05, 0.07], { pos: [0.045, 0.14, 0.125], mats });
+      part(h, new THREE.BoxGeometry(0.04, 0.012, 0.02), [0.05, 0.05, 0.07], { pos: [0, 0.145, 0.125], mats });
+      part(h, new THREE.CylinderGeometry(0.22, 0.23, 0.026, 8), [0.16, 0.15, 0.19], { emissive: [0.04, 0.04, 0.05], pos: [0, 0.245, 0], rot: [0.08, 0, -0.06], mats });
+      part(h, new THREE.CylinderGeometry(0.11, 0.14, 0.13, 8), [0.18, 0.17, 0.22], { emissive: [0.04, 0.04, 0.06], pos: [0, 0.31, -0.005], rot: [0.08, 0, -0.06], mats });
+      part(h, new THREE.CylinderGeometry(0.138, 0.142, 0.032, 8), [0.78, 0.14, 0.18], { emissive: [0.28, 0.04, 0.06], pos: [0, 0.268, -0.002], rot: [0.08, 0, -0.06], mats });
+      part(h, new THREE.BoxGeometry(0.024, 0.08, 0.014), [1.0, 0.82, 0.24], { emissive: [0.45, 0.35, 0.06], pos: [0.12, 0.31, 0.02], rot: [0.1, 0, -0.42], mats });
+      break;
   }
   return h;
 }
